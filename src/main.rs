@@ -29,6 +29,7 @@ mod area_selector;
 mod cancelled;
 mod config;
 mod convert;
+mod history;
 mod device;
 mod experimental;
 mod format;

@@ -19,6 +19,7 @@ use crate::{
     config::PROFILE,
     format,
     help::ContextWithHelp,
+    history,
     i18n::gettext_f,
     preferences_dialog::PreferencesDialog,
     profile::Profile,
@@ -89,6 +90,10 @@ mod imp {
 
             klass.install_action_async("win.convert-video", None, |obj, _, _| async move {
                 obj.convert_video().await;
+            });
+
+            klass.install_action("win.show-history", None, move |obj, _, _| {
+                history::present(obj);
             });
 
             klass.install_action("win.toggle-pause", None, move |obj, _, _| {
@@ -436,6 +441,8 @@ impl Window {
 
         let recent_manager = gtk::RecentManager::default();
         recent_manager.add_item(&file.uri());
+
+        history::refresh_if_open();
     }
 
     async fn convert_video(&self) {

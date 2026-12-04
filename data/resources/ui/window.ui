@@ -32,6 +32,16 @@
                     <child type="title">
                       <object class="AdwWindowTitle" id="title"/>
                     </child>
+                    <child type="end">
+                      <object class="GtkButton">
+                        <property name="icon-name">document-open-recent-symbolic</property>
+                        <property name="tooltip-text" translatable="yes">History</property>
+                        <property name="action-name">win.show-history</property>
+                        <style>
+                          <class name="circular"/>
+                        </style>
+                      </object>
+                    </child>
                   </object>
                 </child>
                 <property name="content">
@@ -378,6 +388,10 @@
   </template>
   <menu id="primary_menu">
     <section>
+      <item>
+        <attribute name="label" translatable="yes">_History</attribute>
+        <attribute name="action">win.show-history</attribute>
+      </item>
       <item>
         <attribute name="label" translatable="yes">_Preferences</attribute>
         <attribute name="action">app.show-preferences</attribute>

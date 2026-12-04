@@ -576,7 +576,7 @@ fn decode_preview(path: &Path) -> Result<DecodedPreview> {
         let delay_cs = normalize_delay(frame.delay);
         screen.blit_frame(frame).context("Failed to decode GIF frame")?;
 
-        let (pixels, width, height) = downscale(screen.pixels_rgba());
+        let (pixels, width, height) = downscale(screen.pixels_rgba(), MAX_PREVIEW_PIXELS);
         frames.push((glib::Bytes::from_owned(pixels), width, height, delay_cs));
     }
 
@@ -593,10 +593,24 @@ fn open_decoder(path: &Path) -> Result<gif::Decoder<BufReader<File>>> {
         .context("Failed to read GIF")
 }
 
-/// Nearest-neighbor downscale to at most `MAX_PREVIEW_PIXELS`, as RGBA bytes.
-fn downscale(img: ImgRef<'_, RGBA8>) -> (Vec<u8>, usize, usize) {
+/// Decodes only the first frame of the GIF at `path`, downscaled to at most
+/// `max_pixels`, as RGBA bytes with its width and height.
+pub fn decode_thumbnail(path: &Path, max_pixels: usize) -> Result<(glib::Bytes, usize, usize)> {
+    let mut decoder = open_decoder(path)?;
+    let mut screen = gif_dispose::Screen::new_decoder(&decoder);
+    let frame = decoder
+        .read_next_frame()
+        .context("Failed to decode GIF")?
+        .context("GIF has no frames")?;
+    screen.blit_frame(frame).context("Failed to decode GIF frame")?;
+    let (pixels, width, height) = downscale(screen.pixels_rgba(), max_pixels);
+    Ok((glib::Bytes::from_owned(pixels), width, height))
+}
+
+/// Nearest-neighbor downscale to at most `max_pixels`, as RGBA bytes.
+fn downscale(img: ImgRef<'_, RGBA8>, max_pixels: usize) -> (Vec<u8>, usize, usize) {
     let (width, height) = (img.width(), img.height());
-    let scale = ((MAX_PREVIEW_PIXELS as f64) / (width * height).max(1) as f64)
+    let scale = ((max_pixels as f64) / (width * height).max(1) as f64)
         .sqrt()
         .min(1.0);
     let out_width = ((width as f64 * scale).round() as usize).max(1);

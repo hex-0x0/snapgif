@@ -486,6 +486,7 @@ impl Application {
         self.set_accels_for_action("win.record-microphone", &["<Control>m"]);
         self.set_accels_for_action("win.show-pointer", &["<Control>p"]);
         self.set_accels_for_action("win.toggle-record", &["<Control>r"]);
+        self.set_accels_for_action("win.show-history", &["<Control>h"]);
         // self.set_accels_for_action("win.toggle-pause", &["<Control>k"]); // See issue #112 in GitHub repo
         self.set_accels_for_action("win.cancel-record", &["<Control>c"]);
     }
