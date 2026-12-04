@@ -24,6 +24,10 @@ use crate::{application::Application, cancelled::Cancelled, pipeline, screencast
 const PREVIEW_FRAMERATE: gst::Fraction = gst::Fraction::from_integer(60);
 const FIRST_FRAME_MESSAGE_NAME: &str = "snapgif-area-selector-first-frame";
 const WINDOW_TO_MONITOR_SCALE_FACTOR: f64 = 0.4;
+/// How long to let the compositor repaint after hiding the main window (and,
+/// on first use, after the portal's source picker closes) before grabbing the
+/// still frame, so neither shows up in it.
+const HIDE_SETTLE_DELAY: std::time::Duration = std::time::Duration::from_millis(350);
 
 // We can't get header bar height before the window is presented, so we assume "46" as the default.
 // It is not much of a problem if we get this wrong since the header bar height is not used for
@@ -219,6 +223,11 @@ impl AreaSelector {
         );
 
         imp.stack.set_visible_child(&imp.loading.get());
+
+        // Keep the main window out of the still frame. The main window shows
+        // itself again when the recording starts, is cancelled or fails.
+        parent.set_visible(false);
+        glib::timeout_future(HIDE_SETTLE_DELAY).await;
 
         let (result_tx, result_rx) = oneshot::channel();
         imp.result_tx.replace(Some(result_tx));

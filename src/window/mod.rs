@@ -525,6 +525,12 @@ impl Window {
     ) {
         debug_assert_eq!(recording.state(), RecordingState::Finished);
 
+        // Dialogs below attach to this window, which the area selector may
+        // have hidden.
+        if !self.is_visible() {
+            self.present();
+        }
+
         match res {
             Ok((recording_file, duration)) => {
                 let duration = *duration;
@@ -606,6 +612,11 @@ impl Window {
         match state {
             RecordingState::Init | RecordingState::Finished => {
                 self.unhide_after_recording();
+                // The area selector hides the window; bring it back if the
+                // recording never got going.
+                if !self.is_visible() {
+                    self.present();
+                }
 
                 imp.stack.set_visible_child(&*imp.main_page);
 
@@ -614,6 +625,10 @@ impl Window {
                 imp.recording_size_label.set_label("");
             }
             RecordingState::Delayed { secs_left } => {
+                // Show the countdown even if the area selector hid the window.
+                if !self.is_visible() {
+                    self.present();
+                }
                 imp.delay_label.set_label(&secs_left.to_string());
 
                 imp.stack.set_visible_child(&*imp.delay_page);
@@ -713,14 +728,24 @@ impl Window {
     fn hide_for_recording(&self) {
         let imp = self.imp();
 
-        if imp.is_hidden_for_recording.get()
-            || !Application::get().settings().hide_window_while_recording()
-        {
+        if imp.is_hidden_for_recording.get() {
+            return;
+        }
+
+        if !Application::get().settings().hide_window_while_recording() {
+            // The area selector may have hidden the window.
+            if !self.is_visible() {
+                self.present();
+            }
             return;
         }
 
         imp.is_hidden_for_recording.set(true);
-        self.minimize();
+        // If the area selector already hid the window, keep it hidden rather
+        // than flashing it on screen just to minimize it.
+        if self.is_visible() {
+            self.minimize();
+        }
         Application::get().send_recording_notification();
     }
 
