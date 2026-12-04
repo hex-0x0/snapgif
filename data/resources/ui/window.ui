@@ -5,6 +5,7 @@
   <template class="KoohaWindow" parent="AdwApplicationWindow">
     <property name="height-request">-1</property>
     <property name="width-request">-1</property>
+    <property name="resizable">False</property>
     <property name="default-width">220</property>
     <property name="default-height">230</property>
     <property name="focus-widget">start_record_button</property>

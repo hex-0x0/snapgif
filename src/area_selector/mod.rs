@@ -206,13 +206,10 @@ impl AreaSelector {
         // Setup window size
         let parent = parent.as_ref();
         let surface = parent.surface().context("Parent has no surface")?;
-        let monitor = RootExt::display(parent)
+        let monitor_geometry = RootExt::display(parent)
             .monitor_at_surface(&surface)
-            .context("No monitor found")?;
-        let monitor_geometry = monitor.geometry();
-        // Cover the monitor so the still frame lines up with the screen, like a
-        // screenshot tool. The default size is used if fullscreen is refused.
-        this.fullscreen_on_monitor(&monitor);
+            .context("No monitor found")?
+            .geometry();
         this.set_default_width(
             (monitor_geometry.width() as f64 * WINDOW_TO_MONITOR_SCALE_FACTOR) as i32,
         );
