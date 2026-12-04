@@ -3,11 +3,11 @@
   <requires lib="gtk" version="4.0"/>
   <requires lib="libadwaita" version="1.0"/>
   <template class="KoohaWindow" parent="AdwApplicationWindow">
-    <property name="height-request">-1</property>
-    <property name="width-request">-1</property>
+    <property name="height-request">420</property>
+    <property name="width-request">360</property>
     <property name="resizable">False</property>
-    <property name="default-width">220</property>
-    <property name="default-height">230</property>
+    <property name="default-width">360</property>
+    <property name="default-height">420</property>
     <property name="focus-widget">start_record_button</property>
     <property name="content">
       <object class="GtkWindowHandle">
@@ -54,9 +54,23 @@
                             <property name="action-target">"monitor-window"</property>
                             <property name="tooltip-text" translatable="yes">Capture a Monitor or Window</property>
                             <property name="child">
-                              <object class="GtkImage">
-                                <property name="icon-name">source-pick-symbolic</property>
-                                <property name="pixel-size">32</property>
+                              <object class="GtkBox">
+                                <property name="orientation">vertical</property>
+                                <property name="spacing">6</property>
+                                <property name="valign">center</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">source-pick-symbolic</property>
+                                    <property name="pixel-size">32</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label" translatable="yes">Monitor or Window</property>
+                                    <property name="wrap">True</property>
+                                    <property name="justify">center</property>
+                                  </object>
+                                </child>
                               </object>
                             </property>
                           </object>
@@ -67,9 +81,23 @@
                             <property name="action-target">"selection"</property>
                             <property name="tooltip-text" translatable="yes">Capture a Selection of Screen</property>
                             <property name="child">
-                              <object class="GtkImage">
-                                <property name="icon-name">selection-symbolic</property>
-                                <property name="pixel-size">32</property>
+                              <object class="GtkBox">
+                                <property name="orientation">vertical</property>
+                                <property name="spacing">6</property>
+                                <property name="valign">center</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">selection-symbolic</property>
+                                    <property name="pixel-size">32</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label" translatable="yes">Selection</property>
+                                    <property name="wrap">True</property>
+                                    <property name="justify">center</property>
+                                  </object>
+                                </child>
                               </object>
                             </property>
                           </object>
@@ -83,6 +111,7 @@
                         <child>
                           <object class="KoohaToggleButton">
                             <property name="action-name">win.record-desktop-audio</property>
+                            <property name="text" translatable="yes">Desktop Audio</property>
                             <property name="default-icon-name">audio-volume-muted-symbolic</property>
                             <property name="toggled-icon-name">audio-volume-high-symbolic</property>
                             <property name="default-tooltip-text" translatable="yes">Enable Desktop Audio</property>
@@ -92,6 +121,7 @@
                         <child>
                           <object class="KoohaToggleButton">
                             <property name="action-name">win.record-microphone</property>
+                            <property name="text" translatable="yes">Microphone</property>
                             <property name="default-icon-name">microphone-disabled-symbolic</property>
                             <property name="toggled-icon-name">microphone2-symbolic</property>
                             <property name="default-tooltip-text" translatable="yes">Enable Microphone</property>
@@ -101,6 +131,7 @@
                         <child>
                           <object class="KoohaToggleButton">
                             <property name="action-name">win.show-pointer</property>
+                            <property name="text" translatable="yes">Pointer</property>
                             <property name="default-icon-name">mouse-wireless-disabled-symbolic</property>
                             <property name="toggled-icon-name">mouse-wireless-symbolic</property>
                             <property name="default-tooltip-text" translatable="yes">Show Pointer</property>
@@ -159,6 +190,18 @@
                             </property>
                           </object>
                         </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="tooltip-text" translatable="yes">Convert a Video File to GIF</property>
+                        <property name="action-name">win.convert-video</property>
+                        <property name="child">
+                          <object class="AdwButtonContent">
+                            <property name="icon-name">video-x-generic-symbolic</property>
+                            <property name="label" translatable="yes">Convert Video to GIF…</property>
+                          </object>
+                        </property>
                       </object>
                     </child>
                   </object>

@@ -1,6 +1,6 @@
 use gtk::{glib, prelude::*, subclass::prelude::*};
 
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 
 mod imp {
     use super::*;
@@ -20,6 +20,11 @@ mod imp {
         /// Tooltip text to show on toggled state
         #[property(get, set = Self::set_toggled_tooltip_text, explicit_notify)]
         pub(super) toggled_tooltip_text: RefCell<String>,
+        /// Caption shown below the icon. No caption if empty.
+        #[property(get, set = Self::set_text, explicit_notify)]
+        pub(super) text: RefCell<String>,
+
+        pub(super) content: OnceCell<(gtk::Image, gtk::Label)>,
     }
 
     #[glib::object_subclass]
@@ -47,6 +52,18 @@ mod imp {
     }
 
     impl ToggleButton {
+        fn set_text(&self, text: String) {
+            let obj = self.obj();
+
+            if text == obj.text().as_str() {
+                return;
+            }
+
+            self.text.replace(text);
+            obj.update_icon_name();
+            obj.notify_text();
+        }
+
         fn set_default_icon_name(&self, default_icon_name: String) {
             let obj = self.obj();
 
@@ -117,7 +134,34 @@ impl ToggleButton {
         } else {
             self.default_icon_name()
         };
-        self.set_icon_name(&icon_name);
+
+        let text = self.text();
+        if text.is_empty() {
+            self.set_icon_name(&icon_name);
+            return;
+        }
+
+        let (image, label) = self.imp().content.get_or_init(|| {
+            let image = gtk::Image::new();
+            let label = gtk::Label::builder()
+                .css_classes(["caption"])
+                .wrap(true)
+                .justify(gtk::Justification::Center)
+                .build();
+            let vbox = gtk::Box::builder()
+                .orientation(gtk::Orientation::Vertical)
+                .spacing(6)
+                .margin_top(6)
+                .margin_bottom(6)
+                .valign(gtk::Align::Center)
+                .build();
+            vbox.append(&image);
+            vbox.append(&label);
+            self.set_child(Some(&vbox));
+            (image, label)
+        });
+        image.set_icon_name(Some(&icon_name));
+        label.set_label(&text);
     }
 
     fn update_tooltip_text(&self) {

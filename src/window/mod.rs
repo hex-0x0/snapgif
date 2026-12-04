@@ -15,6 +15,7 @@ use self::{progress_icon::ProgressIcon, toggle_button::ToggleButton};
 use crate::{
     Application,
     cancelled::Cancelled,
+    convert,
     config::PROFILE,
     format,
     help::ContextWithHelp,
@@ -65,6 +66,8 @@ mod imp {
 
         /// Whether the window was minimized because a recording started.
         pub(super) is_hidden_for_recording: Cell<bool>,
+        /// Whether a video is being converted to GIF.
+        pub(super) is_converting: Cell<bool>,
         pub(super) inhibit_cookie: RefCell<Option<u32>>,
         pub(super) recording: RefCell<Option<(Recording, Vec<glib::SignalHandlerId>)>>,
     }
@@ -82,6 +85,10 @@ mod imp {
 
             klass.install_action_async("win.toggle-record", None, |obj, _, _| async move {
                 obj.toggle_record().await;
+            });
+
+            klass.install_action_async("win.convert-video", None, |obj, _, _| async move {
+                obj.convert_video().await;
             });
 
             klass.install_action("win.toggle-pause", None, move |obj, _, _| {
@@ -189,7 +196,9 @@ impl Window {
 
     /// Returns `true` if the window is busy with a recording.
     pub fn is_busy(&self) -> bool {
-        self.imp()
+        self.imp().is_converting.get()
+            || self
+                .imp()
             .recording
             .borrow()
             .as_ref()
@@ -406,6 +415,80 @@ impl Window {
             .await;
     }
 
+    /// Lets the user review the GIF if `review`, then notifies about the file.
+    async fn finish_output(&self, file: &gio::File, duration: gst::ClockTime, review: bool) {
+        let duration = if review {
+            match trim_dialog::review(self, file).await {
+                Ok(ReviewOutcome::Saved { duration }) => duration,
+                Ok(ReviewOutcome::Discarded) => return,
+                Err(err) => {
+                    tracing::error!("Failed to review GIF: {:?}", err);
+                    self.present_recording_error_dialog(&err.context(gettext("Failed to trim GIF")));
+                    duration
+                }
+            }
+        } else {
+            duration
+        };
+
+        let app = Application::get();
+        app.send_record_success_notification(file, duration).await;
+
+        let recent_manager = gtk::RecentManager::default();
+        recent_manager.add_item(&file.uri());
+    }
+
+    async fn convert_video(&self) {
+        if self.is_busy() {
+            return;
+        }
+
+        let filter = gtk::FileFilter::new();
+        filter.set_name(Some(&gettext("Videos")));
+        filter.add_mime_type("video/*");
+        let filters = gio::ListStore::new::<gtk::FileFilter>();
+        filters.append(&filter);
+
+        let file_dialog = gtk::FileDialog::builder()
+            .title(gettext("Select a Video to Convert"))
+            .modal(true)
+            .filters(&filters)
+            .default_filter(&filter)
+            .build();
+        let input = match file_dialog.open_future(Some(self)).await {
+            Ok(file) => file,
+            Err(err) => {
+                tracing::debug!("No video selected: {:?}", err);
+                return;
+            }
+        };
+
+        let app = Application::get();
+        let settings = app.settings();
+        let output = convert::output_path_for(&input, &settings.saving_location());
+
+        self.imp().is_converting.set(true);
+        self.update_view();
+        let res = convert::convert(self, &input, &output, settings).await;
+        self.imp().is_converting.set(false);
+        self.update_view();
+
+        match res {
+            Ok(duration) => {
+                let file = gio::File::for_path(&output);
+                self.finish_output(&file, duration, settings.review_gif_before_saving())
+                    .await;
+            }
+            Err(err) if err.is::<Cancelled>() => tracing::debug!("{:?}", err),
+            Err(err) => {
+                tracing::error!("{:?}", err);
+                self.present_recording_error_dialog(
+                    &err.context(gettext("Failed to convert video to GIF")),
+                );
+            }
+        }
+    }
+
     fn toggle_pause(&self) -> Result<()> {
         let imp = self.imp();
 
@@ -448,28 +531,7 @@ impl Window {
                     #[strong]
                     recording_file,
                     async move {
-                        let duration = if review {
-                            match trim_dialog::review(&obj, &recording_file).await {
-                                Ok(ReviewOutcome::Saved { duration }) => duration,
-                                Ok(ReviewOutcome::Discarded) => return,
-                                Err(err) => {
-                                    tracing::error!("Failed to review GIF: {:?}", err);
-                                    obj.present_recording_error_dialog(
-                                        &err.context(gettext("Failed to trim GIF")),
-                                    );
-                                    duration
-                                }
-                            }
-                        } else {
-                            duration
-                        };
-
-                        let app = Application::get();
-                        app.send_record_success_notification(&recording_file, duration)
-                            .await;
-
-                        let recent_manager = gtk::RecentManager::default();
-                        recent_manager.add_item(&recording_file.uri());
+                        obj.finish_output(&recording_file, duration, review).await;
                     }
                 ));
             }
@@ -613,12 +675,18 @@ impl Window {
 
         Application::get().update_tray_state();
 
+        let is_converting = imp.is_converting.get();
         self.action_set_enabled(
             "win.toggle-record",
-            !matches!(
-                state,
-                RecordingState::Delayed { .. } | RecordingState::Flushing { .. }
-            ),
+            !is_converting
+                && !matches!(
+                    state,
+                    RecordingState::Delayed { .. } | RecordingState::Flushing { .. }
+                ),
+        );
+        self.action_set_enabled(
+            "win.convert-video",
+            !is_converting && matches!(state, RecordingState::Init | RecordingState::Finished),
         );
         self.action_set_enabled(
             "win.toggle-pause",

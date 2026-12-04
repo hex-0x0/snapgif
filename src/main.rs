@@ -28,6 +28,7 @@ mod application;
 mod area_selector;
 mod cancelled;
 mod config;
+mod convert;
 mod device;
 mod experimental;
 mod format;
