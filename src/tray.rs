@@ -1,7 +1,7 @@
-//! Optional tray icon (StatusNotifierItem) for quick access from the top bar.
+//! Optional tray icon (`StatusNotifierItem`) for quick access from the top bar.
 //!
-//! Works on desktops with a StatusNotifierItem host, e.g. KDE, or GNOME with
-//! the AppIndicator extension.
+//! Works on desktops with a `StatusNotifierItem` host, e.g. KDE, or GNOME with
+//! the `AppIndicator` extension.
 
 use futures_channel::mpsc::{self, UnboundedSender};
 use futures_util::StreamExt;
@@ -155,6 +155,9 @@ impl Tray {
     }
 
     pub fn shutdown(&self) {
-        let _ = self.handle.shutdown();
+        let shutdown = self.handle.shutdown();
+        glib::spawn_future_local(async move {
+            shutdown.await;
+        });
     }
 }
