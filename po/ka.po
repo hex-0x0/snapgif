@@ -1,15 +1,15 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the kooha package.
+# This file is distributed under the same license as the snapgif package.
 # Temuri Doghonadze <temuri.doghonadze@gmail.com>, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: kooha\n"
+"Project-Id-Version: snapgif\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 10:29+0000\n"
 "PO-Revision-Date: 2026-02-05 14:01+0000\n"
 "Last-Translator: Temuri Doghonadze <temuri.doghonadze@gmail.com>\n"
-"Language-Team: Georgian <https://hosted.weblate.org/projects/seadve/kooha/ka/"
+"Language-Team: Georgian <https://hosted.weblate.org/projects/seadve/snapgif/ka/"
 ">\n"
 "Language: ka\n"
 "MIME-Version: 1.0\n"
@@ -18,72 +18,72 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.16-dev\n"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:2
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:7 src/about.rs:24
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Kooha"
-msgstr "Kooha"
+msgid "Snapgif"
+msgstr "Snapgif"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:3
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.desktop.in.in:5
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:8
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:5
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:8
 msgid "Elegantly record your screen"
 msgstr "ჩაიწერეთ თქვენი ეკრანი ელეგანტურად"
 
 #. Translators: These are search terms to find this application. Do NOT translate or localize the semicolons. The list MUST also end with a semicolon.
-#: data/io.github.seadve.Kooha.desktop.in.in:10
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:10
 msgid "Screencast;Recorder;Screen;Video;"
 msgstr "Screencast;Recorder;Screen;Video;ვიდეო;ჩაწერა;"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:10
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:10
 msgid ""
 "Capture your screen in a intuitive and straightforward way without "
 "distractions."
 msgstr ""
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:11
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Kooha is a simple screen recorder with a minimalist interface. You can just "
+"Snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:13
-msgid "The main features of Kooha include the following:"
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
+msgid "The main features of Snapgif include the following:"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:15
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:16
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:16
 msgid "📼 Support for WebM, MP4, GIF, and Matroska formats"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:17
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:17
 msgid "🖥️ Select a monitor or a portion of the screen to record"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:18
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:18
 msgid ""
 "🛠️ Configurable saving location, pointer visibility, frame rate, and delay"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:19
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:19
 msgid "🚀 Experimental hardware accelerated encoding"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:25
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:25
 msgid "Recording options and button to start recording"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:29
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:29
 msgid "In-progress recording duration and button to stop recording"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:33
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:33
 msgid "Countdown to start recording and button to cancel recording"
 msgstr ""
 
@@ -282,8 +282,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "_კლავიატურის მალსახმობები"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Kooha"
-msgstr "Kooha-ის შეს_ახებ"
+msgid "_About Snapgif"
+msgstr "Snapgif-ის შეს_ახებ"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35

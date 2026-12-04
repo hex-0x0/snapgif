@@ -1,15 +1,15 @@
 project(
-  'kooha',
+  'snapgif',
   'rust',
-  version: '2.3.2',
-  license: 'GPL-3.0-or-later',
+  version: '0.1.0',
+  license: 'AGPL-3.0-or-later',
   meson_version: '>= 0.59',
 )
 
 i18n = import('i18n')
 gnome = import('gnome')
 
-base_id = 'io.github.seadve.Kooha'
+base_id = 'io.github.hex_0x0.Snapgif'
 
 dependency('glib-2.0', version: '>= 2.80')
 dependency('gio-2.0', version: '>= 2.80')

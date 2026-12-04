@@ -1,6 +1,6 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the kooha package.
+# This file is distributed under the same license as the snapgif package.
 # MartinIIOT <max_m@centrum.sk>, 2021.
 # Dušan Kazik <prescott66@gmail.com>, 2021.
 # Marek Ľach <graweeld@googlemail.com>, 2022.
@@ -10,12 +10,12 @@
 # Automatic translation add-on <noreply-addon-autotranslate@weblate.org>, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: kooha\n"
+"Project-Id-Version: snapgif\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 10:29+0000\n"
 "PO-Revision-Date: 2026-06-09 13:01+0000\n"
 "Last-Translator: Peter Vančo <petervanco347@gmail.com>\n"
-"Language-Team: Slovak <https://hosted.weblate.org/projects/seadve/kooha/sk/"
+"Language-Team: Slovak <https://hosted.weblate.org/projects/seadve/snapgif/sk/"
 ">\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -24,77 +24,77 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
 "X-Generator: Weblate 2026.6\n"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:2
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:7 src/about.rs:24
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Kooha"
-msgstr "Kooha"
+msgid "Snapgif"
+msgstr "Snapgif"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:3
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.desktop.in.in:5
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:8
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:5
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:8
 msgid "Elegantly record your screen"
 msgstr "Elegantne nahrávajte svoju obrazovku"
 
 #. Translators: These are search terms to find this application. Do NOT translate or localize the semicolons. The list MUST also end with a semicolon.
-#: data/io.github.seadve.Kooha.desktop.in.in:10
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:10
 msgid "Screencast;Recorder;Screen;Video;"
 msgstr "Nahrávanie obrazovky;Nahrávač;Obrazovka;Video;"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:10
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:10
 msgid ""
 "Capture your screen in a intuitive and straightforward way without "
 "distractions."
 msgstr ""
 "Nahrávajte svoju obrazovku intuitívnym a jednoduchým spôsobom bez rušenia."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:11
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Kooha is a simple screen recorder with a minimalist interface. You can just "
+"Snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Kooha je jednoduchý nahrávač obrazovky s minimalistickým rozhraním. Stačí "
+"Snapgif je jednoduchý nahrávač obrazovky s minimalistickým rozhraním. Stačí "
 "len kliknúť na tlačidlo nahrávania bez nutnosti nastavovania veľa možností."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:13
-msgid "The main features of Kooha include the following:"
-msgstr "Hlavné funkcie aplikácie Kooha zahŕňajú:"
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
+msgid "The main features of Snapgif include the following:"
+msgstr "Hlavné funkcie aplikácie Snapgif zahŕňajú:"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:15
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
 msgstr "🎙️ Nahrávanie mikrofónu, zvuku z pracovnej plochy alebo oboch naraz"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:16
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:16
 msgid "📼 Support for WebM, MP4, GIF, and Matroska formats"
 msgstr "📼 Podpora formátov WebM, MP4, GIF a Matroska"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:17
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:17
 msgid "🖥️ Select a monitor or a portion of the screen to record"
 msgstr "🖥️ Výber monitora alebo časti obrazovky na nahrávanie"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:18
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:18
 msgid ""
 "🛠️ Configurable saving location, pointer visibility, frame rate, and delay"
 msgstr ""
 "🛠️ Nastaviteľné umiestnenie uloženia, viditeľnosť kurzora, snímková "
 "frekvencia a oneskorenie"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:19
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:19
 msgid "🚀 Experimental hardware accelerated encoding"
 msgstr "🚀 Experimentálne hardvérovo zrýchlené kódovanie"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:25
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:25
 msgid "Recording options and button to start recording"
 msgstr "Možnosti nahrávania a tlačidlo na spustenie nahrávania"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:29
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:29
 msgid "In-progress recording duration and button to stop recording"
 msgstr "Trvanie prebiehajúcej nahrávky a tlačidlo na zastavenie nahrávania"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:33
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:33
 msgid "Countdown to start recording and button to cancel recording"
 msgstr ""
 "Odpočítavanie pred spustením nahrávania a tlačidlo na zrušenie nahrávania"
@@ -294,8 +294,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Klávesové skratky"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Kooha"
-msgstr "_O aplikácii Kooha"
+msgid "_About Snapgif"
+msgstr "_O aplikácii Snapgif"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35
@@ -691,27 +691,27 @@ msgstr "Výber"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/SeaDve/Kooha#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
 #~ "Skontrolujte závislosti prostredia a stránku <a href=\"https://github.com/"
-#~ "SeaDve/Kooha#-it-doesnt-work\">Nefunguje to</a>."
+#~ "SeaDve/Snapgif#-it-doesnt-work\">Nefunguje to</a>."
 
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If not, please report to <a "
-#~ "href=\"https://github.com/SeaDve/Kooha/issues\">Kooha's issue page</a>."
+#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Zásuvný modul platformy GStreamer možno nie je nainštalovaný. Ak nie je, "
-#~ "nahláste to, prosím na stránke <a href=\"https://github.com/SeaDve/Kooha/"
-#~ "issues\">Problémy s aplikáciou Kooha</a>."
+#~ "nahláste to, prosím na stránke <a href=\"https://github.com/hex-0x0/Snapgif/"
+#~ "issues\">Problémy s aplikáciou Snapgif</a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If not, something went wrong "
-#~ "and please report to <a href=\"https://github.com/SeaDve/Kooha/"
-#~ "issues\">Kooha's issue page</a>."
+#~ "and please report to <a href=\"https://github.com/hex-0x0/Snapgif/"
+#~ "issues\">Snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Uistite sa, že umiestnenie pre uloženie existuje. Ak nie, niekde sa stala "
 #~ "chyba, ktorú nahláste, prosím na stránke <a href=\"https://github.com/"
-#~ "SeaDve/Kooha/issues\">Problémy s aplikáciou Kooha</a>."
+#~ "SeaDve/Snapgif/issues\">Problémy s aplikáciou Snapgif</a>."
 
 #~ msgid ""
 #~ "Capture your screen in a straightforward and painless way without "
@@ -763,8 +763,8 @@ msgstr "Výber"
 #~ msgid "Keyboard Shortcuts"
 #~ msgstr "Klávesové skratky"
 
-#~ msgid "About Kooha"
-#~ msgstr "O Kooha"
+#~ msgid "About Snapgif"
+#~ msgstr "O Snapgif"
 
 #~ msgid "Select"
 #~ msgstr "Vybrať"

@@ -1,18 +1,18 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the kooha package.
+# This file is distributed under the same license as the snapgif package.
 # Henri <contact@hen.ee>, 2022.
 # Priit Jõerüüt <hwlate@joeruut.com>, 2024.
 # Priit Jõerüüt <jrthwlate@users.noreply.hosted.weblate.org>, 2025, 2026.
 # Automatic translation add-on <noreply-addon-autotranslate@weblate.org>, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: kooha\n"
+"Project-Id-Version: snapgif\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 10:29+0000\n"
 "PO-Revision-Date: 2026-11-22 15:51+0000\n"
 "Last-Translator: Priit Jõerüüt <jrthwlate@users.noreply.hosted.weblate.org>\n"
-"Language-Team: Estonian <https://hosted.weblate.org/projects/seadve/kooha/"
+"Language-Team: Estonian <https://hosted.weblate.org/projects/seadve/snapgif/"
 "et/>\n"
 "Language: et\n"
 "MIME-Version: 1.0\n"
@@ -21,76 +21,76 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 2026.12.dev0\n"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:2
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:7 src/about.rs:24
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Kooha"
-msgstr "Kooha"
+msgid "Snapgif"
+msgstr "Snapgif"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:3
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
 msgstr "Ekraanisalvestaja"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:5
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:8
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:5
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:8
 msgid "Elegantly record your screen"
 msgstr "Salvesta ekraanivaadet elegantselt"
 
 #. Translators: These are search terms to find this application. Do NOT translate or localize the semicolons. The list MUST also end with a semicolon.
-#: data/io.github.seadve.Kooha.desktop.in.in:10
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:10
 msgid "Screencast;Recorder;Screen;Video;"
 msgstr "Screencast;Recorder;Screen;Video;ekraanisalvestus;salvestaja;ekraan;ekraanitõmmis;"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:10
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:10
 msgid ""
 "Capture your screen in a intuitive and straightforward way without "
 "distractions."
 msgstr "Salvesta ekraani lihtsalt ja intuitiivselt ilma välise segamiseta."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:11
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Kooha is a simple screen recorder with a minimalist interface. You can just "
+"Snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Kooha on lihtne minimalistlik ekraanisalvestaja. Pole vaja seadistada, "
+"Snapgif on lihtne minimalistlik ekraanisalvestaja. Pole vaja seadistada, "
 "lihtsalt vajutad salvesta nupule."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:13
-msgid "The main features of Kooha include the following:"
-msgstr "Kooha põhifunktsioonid:"
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
+msgid "The main features of Snapgif include the following:"
+msgstr "Snapgif põhifunktsioonid:"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:15
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
 msgstr "🎙️ Salvesta heli mikrofonist, töölaualt või mõlemast korraga"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:16
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:16
 msgid "📼 Support for WebM, MP4, GIF, and Matroska formats"
 msgstr "📼 WebM, MP4, GIF ja Matroska vormingute tugi"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:17
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:17
 msgid "🖥️ Select a monitor or a portion of the screen to record"
 msgstr "🖥️ Vali salvestatav monitor või ekraaniosa"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:18
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:18
 msgid ""
 "🛠️ Configurable saving location, pointer visibility, frame rate, and delay"
 msgstr ""
 "🛠️ Seadistatav salvestuse asukoht, osutusseadme nähtavus, kaadrisagedus ja "
 "viivitus enne salvestamise alustamist"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:19
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:19
 msgid "🚀 Experimental hardware accelerated encoding"
 msgstr "🚀 Katseline võimalus kasutada raudvaralist kiirendamist kodeerimisel"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:25
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:25
 msgid "Recording options and button to start recording"
 msgstr "Salvestamise valikud ja nupp salvestuse alustamiseks"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:29
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:29
 msgid "In-progress recording duration and button to stop recording"
 msgstr "Salvestamise vaade kestusega ja nupuga salvestuse lõpetamiseks"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:33
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:33
 msgid "Countdown to start recording and button to cancel recording"
 msgstr ""
 "Pöördloendus salvestuse alguseni ning nupp, mis võimaldab tühistada "
@@ -291,7 +291,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Kiirklahvid"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Kooha"
+msgid "_About Snapgif"
 msgstr "_Teave"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.

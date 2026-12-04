@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <schemalist>
-  <schema path="/io/github/seadve/Kooha/" id="@app-id@" gettext-domain="@gettext-package@">
+  <schema path="/io/github/hex_0x0/Snapgif/" id="@app-id@" gettext-domain="@gettext-package@">
     <key type="s" name="capture-mode">
       <choices>
         <choice value="monitor-window"/>

@@ -1,17 +1,17 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the kooha package.
+# This file is distributed under the same license as the snapgif package.
 # Milo Ivir <mail@milotype.de>, 2021, 2022, 2023, 2024, 2025.
 # Automatic translation add-on <noreply-addon-autotranslate@weblate.org>, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: kooha\n"
+"Project-Id-Version: snapgif\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 10:29+0000\n"
 "PO-Revision-Date: 2026-06-05 06:45+0000\n"
 "Last-Translator: Automatic translation add-on <noreply-addon-"
 "autotranslate@weblate.org>\n"
-"Language-Team: Croatian <https://hosted.weblate.org/projects/seadve/kooha/hr/"
+"Language-Team: Croatian <https://hosted.weblate.org/projects/seadve/snapgif/hr/"
 ">\n"
 "Language: hr\n"
 "MIME-Version: 1.0\n"
@@ -21,77 +21,77 @@ msgstr ""
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: Weblate 2026.6\n"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:2
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:7 src/about.rs:24
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Kooha"
-msgstr "Kooha"
+msgid "Snapgif"
+msgstr "Snapgif"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:3
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.desktop.in.in:5
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:8
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:5
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:8
 msgid "Elegantly record your screen"
 msgstr "Snimi ekran na elegantan način"
 
 #. Translators: These are search terms to find this application. Do NOT translate or localize the semicolons. The list MUST also end with a semicolon.
-#: data/io.github.seadve.Kooha.desktop.in.in:10
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:10
 msgid "Screencast;Recorder;Screen;Video;"
 msgstr "Videosnimka ekrana;rekorder;ekran;video;"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:10
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:10
 msgid ""
 "Capture your screen in a intuitive and straightforward way without "
 "distractions."
 msgstr "Snimi ekran na intuitivan i jednostavan način."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:11
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Kooha is a simple screen recorder with a minimalist interface. You can just "
+"Snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Kooha je jednostavan program za snimanje ekrana s minimalističkim sučeljem. "
+"Snapgif je jednostavan program za snimanje ekrana s minimalističkim sučeljem. "
 "Jednostavno pritisni gumb za snimanje bez potrebe za konfiguriranjem hrpe "
 "postavki."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:13
-msgid "The main features of Kooha include the following:"
-msgstr "Glavne Kooha funkcije uključuju:"
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
+msgid "The main features of Snapgif include the following:"
+msgstr "Glavne Snapgif funkcije uključuju:"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:15
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
 msgstr "🎙️ Snimanje mikrofona, zvukova računala ili oboje istovremeno"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:16
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:16
 msgid "📼 Support for WebM, MP4, GIF, and Matroska formats"
 msgstr "📼 Podrška za WebM, MP4, GIF i Matroska formate"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:17
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:17
 msgid "🖥️ Select a monitor or a portion of the screen to record"
 msgstr "🖥️ Biranje monitora ili dio ekrana za snimanje"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:18
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:18
 msgid ""
 "🛠️ Configurable saving location, pointer visibility, frame rate, and delay"
 msgstr ""
 "🛠️ Konfigurabilno mjesto spremanja, vidljivost pokazivača, broj sličica u "
 "sekundi i kašnjenje"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:19
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:19
 msgid "🚀 Experimental hardware accelerated encoding"
 msgstr "🚀 Eksperimentalno hardverski ubrzano kodiranje"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:25
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:25
 msgid "Recording options and button to start recording"
 msgstr "Opcije snimanja i gumb za pokretanje snimanja"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:29
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:29
 msgid "In-progress recording duration and button to stop recording"
 msgstr "Trajanje snimanja u tijeku i gumb za prekidanje snimanja"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:33
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:33
 msgid "Countdown to start recording and button to cancel recording"
 msgstr "Odbrojavanje do početka snimanja i gumb za otkazivanje snimanja"
 
@@ -290,8 +290,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Tipkovni prečaci"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Kooha"
-msgstr "_O aplikaciji Kooha"
+msgid "_About Snapgif"
+msgstr "_O aplikaciji Snapgif"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35
@@ -694,11 +694,11 @@ msgstr "Odabir"
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If it is installed but still "
 #~ "does not work properly, please report to <a href=\"https://github.com/"
-#~ "SeaDve/Kooha/issues\">Kooha's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Dodatak GStreamer možda nije instaliran. Ako je instaliran, ali i dalje "
 #~ "ne radi ispravno, prijavi problem na <a href=\"https://github.com/SeaDve/"
-#~ "Kooha/issues\">Kooha</a> stranici za prijavu problema."
+#~ "Snapgif/issues\">Snapgif</a> stranici za prijavu problema."
 
 #~ msgid "Record Computer Sounds"
 #~ msgstr "Snimi zvukove računala"
@@ -735,46 +735,46 @@ msgstr "Odabir"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/SeaDve/Kooha#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
-#~ "Provjeri ovisnosti i stranicu <a href=\"https://github.com/SeaDve/Kooha#-"
+#~ "Provjeri ovisnosti i stranicu <a href=\"https://github.com/hex-0x0/Snapgif#-"
 #~ "it-doesnt-work\">It Doesn't Work</a> (Ne radi)."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists or is accessible. If it "
 #~ "actually exists or is accessible, something went wrong and please report "
-#~ "to <a href=\"https://github.com/SeaDve/Kooha/issues\">Kooha's issue page</"
+#~ "to <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</"
 #~ "a>."
 #~ msgstr ""
 #~ "Provjeri postoji li mjesto spremanja ili je li dostupno. Ako stvarno "
 #~ "postoji ili je dostupno, dogodilo se nešto krivo. Prijavi problem na <a "
-#~ "href=\"https://github.com/SeaDve/Kooha/issues\">Kooha</a> stranici za "
+#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif</a> stranici za "
 #~ "prijavu problema."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If it actually exists, "
 #~ "something went wrong and please report to <a href=\"https://github.com/"
-#~ "SeaDve/Kooha/issues\">Kooha's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Provjeri postoji li mjesto za spremanje. Ako postoji, nešto ne radi "
-#~ "ispravno te prijavi problem na <a href=\"https://github.com/SeaDve/Kooha/"
-#~ "issues\">Kooha</a> stranici za prijavu problema."
+#~ "ispravno te prijavi problem na <a href=\"https://github.com/hex-0x0/Snapgif/"
+#~ "issues\">Snapgif</a> stranici za prijavu problema."
 
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If not, please report to <a "
-#~ "href=\"https://github.com/SeaDve/Kooha/issues\">Kooha's issue page</a>."
+#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</a>."
 #~ msgstr ""
 #~ "GStreamer priključak možda nije instaliran. Ako nije, prijavi na <a "
-#~ "href=\"https://github.com/SeaDve/Kooha/issues\">Koohinu stranicu za "
+#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Koohinu stranicu za "
 #~ "prijavu problema</a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If not, something went wrong "
-#~ "and please report to <a href=\"https://github.com/SeaDve/Kooha/"
-#~ "issues\">Kooha's issue page</a>."
+#~ "and please report to <a href=\"https://github.com/hex-0x0/Snapgif/"
+#~ "issues\">Snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Provjeri postoji li mjesto za spremanje. Ako ne, dogodilo se nešto krivo. "
-#~ "Prijavi ovaj problem na <a href=\"https://github.com/SeaDve/Kooha/"
+#~ "Prijavi ovaj problem na <a href=\"https://github.com/hex-0x0/Snapgif/"
 #~ "issues\">Koohinu stranicu za prijavu problema</a>."
 
 #~ msgid ""

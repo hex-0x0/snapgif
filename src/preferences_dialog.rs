@@ -24,8 +24,8 @@ static BUILTIN_FRAMERATES: &[gst::Fraction] = &[
     gst::Fraction::from_integer(60),
 ];
 
-const ROW_SELECTED_ITEM_NOTIFY_HANDLER_ID_KEY: &str = "kooha-row-selected-item-notify-handler-id";
-const SETTINGS_PROFILE_CHANGED_HANDLER_ID_KEY: &str = "kooha-settings-profile-changed-handler-id";
+const ROW_SELECTED_ITEM_NOTIFY_HANDLER_ID_KEY: &str = "snapgif-row-selected-item-notify-handler-id";
+const SETTINGS_PROFILE_CHANGED_HANDLER_ID_KEY: &str = "snapgif-settings-profile-changed-handler-id";
 
 /// Used to represent "none" profile in the profiles model
 type NoneProfile = BoxedAnyObject;
@@ -37,7 +37,7 @@ mod imp {
 
     #[derive(Debug, Default, glib::Properties, gtk::CompositeTemplate)]
     #[properties(wrapper_type = super::PreferencesDialog)]
-    #[template(resource = "/io/github/seadve/Kooha/ui/preferences_dialog.ui")]
+    #[template(resource = "/io/github/hex_0x0/Snapgif/ui/preferences_dialog.ui")]
     pub struct PreferencesDialog {
         #[property(get, set, construct_only)]
         pub(super) settings: OnceCell<Settings>,
@@ -74,7 +74,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for PreferencesDialog {
-        const NAME: &'static str = "KoohaPreferencesDialog";
+        const NAME: &'static str = "SnapgifPreferencesDialog";
         type Type = super::PreferencesDialog;
         type ParentType = adw::PreferencesDialog;
 

@@ -1,6 +1,6 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the kooha package.
+# This file is distributed under the same license as the snapgif package.
 # سهیل خانعلی‌پور <soheil@disroot.org>, 2021.
 # Soheil Khanalipur <soheil@disroot.org>, 2021.
 # عبدالرئوف عابدی <abdolraoofabedi@gmail.com>, 2021.
@@ -13,13 +13,13 @@
 # Automatic translation add-on <noreply-addon-autotranslate@weblate.org>, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: kooha\n"
+"Project-Id-Version: snapgif\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 10:29+0000\n"
 "PO-Revision-Date: 2026-10-02 21:23+0000\n"
 "Last-Translator: Automatic translation add-on <noreply-addon-"
 "autotranslate@weblate.org>\n"
-"Language-Team: Persian <https://hosted.weblate.org/projects/seadve/kooha/fa/"
+"Language-Team: Persian <https://hosted.weblate.org/projects/seadve/snapgif/fa/"
 ">\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
@@ -28,74 +28,74 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "X-Generator: Weblate 2026.10\n"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:2
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:7 src/about.rs:24
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Kooha"
+msgid "Snapgif"
 msgstr "کوها"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:3
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.desktop.in.in:5
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:8
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:5
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:8
 msgid "Elegantly record your screen"
 msgstr "صفحه‌نمایش خود را با ظرافت ضبط کنید"
 
 #. Translators: These are search terms to find this application. Do NOT translate or localize the semicolons. The list MUST also end with a semicolon.
-#: data/io.github.seadve.Kooha.desktop.in.in:10
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:10
 msgid "Screencast;Recorder;Screen;Video;"
 msgstr "اسکرین‌کست;ضبط;صفحه‌نمایش;ویدیو;"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:10
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:10
 msgid ""
 "Capture your screen in a intuitive and straightforward way without "
 "distractions."
 msgstr "صفحه‌نمایش خود را به صورت شهودی و سرراست و بدون حواس‌پرتی ضبط کنید."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:11
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Kooha is a simple screen recorder with a minimalist interface. You can just "
+"Snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
 "کوها یک ضبط کنندهٔ صفحه‌نمایش با رابطی کمینه‌گراست. فقط لازم است روی دکمهٔ ضبط "
 "کلیک کنید؛ بدون نیاز به پیکربندی هیچ تنظیماتی."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:13
-msgid "The main features of Kooha include the following:"
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
+msgid "The main features of Snapgif include the following:"
 msgstr "قابلیت‌های اصلی کوها عبارتند از:"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:15
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
 msgstr "🎙️ ضبط میکروفن، صدای سیستم، یا هر دو در یک زمان"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:16
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:16
 msgid "📼 Support for WebM, MP4, GIF, and Matroska formats"
 msgstr "📼 پشتیبانی از قالب‌های WebM، ‏MP4، ‏GIF و Matroska"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:17
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:17
 msgid "🖥️ Select a monitor or a portion of the screen to record"
 msgstr "مانیتور یا قسمتی از صفحه را برای ضبط انتخاب کنید"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:18
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:18
 msgid ""
 "🛠️ Configurable saving location, pointer visibility, frame rate, and delay"
 msgstr "🛠️ قابلیت پیکربندی مکان ذخیره، پدیداری اشاره‌گر، نرخ قاب، و تأخیر"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:19
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:19
 msgid "🚀 Experimental hardware accelerated encoding"
 msgstr "🚀 کدبندی شتاب‌یافتهٔ سخت‌افزاری آزمایشی"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:25
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:25
 msgid "Recording options and button to start recording"
 msgstr "گزینه‌های ضبط و دکمه برای شروع ضبط"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:29
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:29
 msgid "In-progress recording duration and button to stop recording"
 msgstr "مدت زمان ضبط در حال انجام و دکمه برای توقف ضبط"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:33
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:33
 msgid "Countdown to start recording and button to cancel recording"
 msgstr "شمارش معکوس برای شروع ضبط و دکمه برای لغو ضبط"
 
@@ -298,7 +298,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_ میان‌برهای کیبورد"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Kooha"
+msgid "_About Snapgif"
 msgstr "_دربارهٔ کوها"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
@@ -674,10 +674,10 @@ msgstr "انتخاب"
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If it is installed but still "
 #~ "does not work properly, please report to <a href=\"https://github.com/"
-#~ "SeaDve/Kooha/issues\">Kooha's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
 #~ msgstr ""
 #~ "شاید افزایهٔ جی‌استریمری نصب نشده باشد. اگر نصب شده ولی همچنان درست کار "
-#~ "نمی‌کند، لطفاً به <a href=\"https://github.com/SeaDve/Kooha/issues\">صفحهٔ "
+#~ "نمی‌کند، لطفاً به <a href=\"https://github.com/hex-0x0/Snapgif/issues\">صفحهٔ "
 #~ "اشکالات کوها</a> گزارش کنید."
 
 #~ msgid "Record Computer Sounds"
@@ -715,20 +715,20 @@ msgstr "انتخاب"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/SeaDve/Kooha#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
-#~ "حتماً وابستگی‌های اجرا و <a href=\"https://github.com/SeaDve/Kooha#-it-"
+#~ "حتماً وابستگی‌های اجرا و <a href=\"https://github.com/hex-0x0/Snapgif#-it-"
 #~ "doesnt-work\">صفحهٔ این کار نمی‌کند</a> را بررسی کنید."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists or is accessible. If it "
 #~ "actually exists or is accessible, something went wrong and please report "
-#~ "to <a href=\"https://github.com/SeaDve/Kooha/issues\">Kooha's issue page</"
+#~ "to <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</"
 #~ "a>."
 #~ msgstr ""
 #~ "مطمئن شوید که مکان ذخیره‌سازی وجود دارد یا در دسترس است. اگر وجود دارد یا "
 #~ "در دسترس است، چیزی اشتباه شده و لطفاً به <a href=\"https://github.com/"
-#~ "SeaDve/Kooha/issues\">صفحهٔ اشکالات کوها</a> گزارش کنید."
+#~ "SeaDve/Snapgif/issues\">صفحهٔ اشکالات کوها</a> گزارش کنید."
 
 #~ msgid "Full Screen"
 #~ msgstr "سَرتاسَر"

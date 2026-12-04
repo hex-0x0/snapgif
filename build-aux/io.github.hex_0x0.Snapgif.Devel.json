@@ -1,12 +1,12 @@
 {
-    "id": "io.github.seadve.Kooha.Devel",
+    "id": "io.github.hex_0x0.Snapgif.Devel",
     "runtime": "org.gnome.Platform",
     "runtime-version": "master",
     "sdk": "org.gnome.Sdk",
     "sdk-extensions": [
         "org.freedesktop.Sdk.Extension.rust-stable"
     ],
-    "command": "kooha",
+    "command": "snapgif",
     "finish-args": [
         "--device=dri",
         "--filesystem=xdg-videos",
@@ -17,9 +17,9 @@
         "--talk-name=org.kde.StatusNotifierWatcher",
         "--env=RUST_BACKTRACE=1",
         "--env=RUST_LIB_BACKTRACE=0",
-        "--env=RUST_LOG=kooha=debug",
+        "--env=RUST_LOG=snapgif=debug",
         "--env=G_MESSAGES_DEBUG=none",
-        "--env=KOOHA_EXPERIMENTAL=all"
+        "--env=SNAPGIF_EXPERIMENTAL=all"
     ],
     "build-options": {
         "append-path": "/usr/lib/sdk/rust-stable/bin",
@@ -29,7 +29,7 @@
     },
     "modules": [
         {
-            "name": "kooha",
+            "name": "snapgif",
             "buildsystem": "meson",
             "run-tests": true,
             "config-opts": [

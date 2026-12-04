@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="8" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9141ac"/>
+      <stop offset="1" stop-color="#613583"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="24" x2="0" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3d3846"/>
+      <stop offset="1" stop-color="#241f31"/>
+    </linearGradient>
+    <pattern id="stripes" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="16" fill="#000" fill-opacity="0.35"/>
+    </pattern>
+    <clipPath id="shape"><rect x="8" y="8" width="112" height="108" rx="20"/></clipPath>
+  </defs>
+
+  <rect x="8" y="12" width="112" height="108" rx="20" fill="#3d1f52"/>
+  <rect x="8" y="8" width="112" height="108" rx="20" fill="url(#bg)"/>
+  <rect x="8" y="92" width="112" height="28" fill="url(#stripes)" clip-path="url(#shape)"/>
+  <rect x="20" y="22" width="88" height="64" rx="8" fill="url(#screen)"/>
+  <g fill="none" stroke="#f6f5f4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 32 44 V 34 H 42"/>
+    <path d="M 86 34 H 96 V 44"/>
+    <path d="M 96 64 V 74 H 86"/>
+    <path d="M 42 74 H 32 V 64"/>
+  </g>
+  <circle cx="64" cy="54" r="9" fill="#e01b24"/>
+  <text x="64" y="109" text-anchor="middle" font-family="Cantarell, sans-serif" font-weight="bold" font-size="20" fill="#f6f5f4" letter-spacing="2">GIF</text>
+</svg>

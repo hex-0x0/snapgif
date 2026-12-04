@@ -31,7 +31,7 @@ mod imp {
     use super::*;
 
     #[derive(Debug, Default, gtk::CompositeTemplate)]
-    #[template(resource = "/io/github/seadve/Kooha/ui/window.ui")]
+    #[template(resource = "/io/github/hex_0x0/Snapgif/ui/window.ui")]
     pub struct Window {
         #[template_child]
         pub(super) title: TemplateChild<adw::WindowTitle>,
@@ -74,7 +74,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for Window {
-        const NAME: &'static str = "KoohaWindow";
+        const NAME: &'static str = "SnapgifWindow";
         type Type = super::Window;
         type ParentType = adw::ApplicationWindow;
 

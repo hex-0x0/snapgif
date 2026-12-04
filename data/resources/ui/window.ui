@@ -2,7 +2,7 @@
 <interface>
   <requires lib="gtk" version="4.0"/>
   <requires lib="libadwaita" version="1.0"/>
-  <template class="KoohaWindow" parent="AdwApplicationWindow">
+  <template class="SnapgifWindow" parent="AdwApplicationWindow">
     <property name="height-request">420</property>
     <property name="width-request">360</property>
     <property name="resizable">False</property>
@@ -109,7 +109,7 @@
                         <property name="spacing">12</property>
                         <property name="homogeneous">True</property>
                         <child>
-                          <object class="KoohaToggleButton">
+                          <object class="SnapgifToggleButton">
                             <property name="action-name">win.record-desktop-audio</property>
                             <property name="text" translatable="yes">Desktop Audio</property>
                             <property name="default-icon-name">audio-volume-muted-symbolic</property>
@@ -119,7 +119,7 @@
                           </object>
                         </child>
                         <child>
-                          <object class="KoohaToggleButton">
+                          <object class="SnapgifToggleButton">
                             <property name="action-name">win.record-microphone</property>
                             <property name="text" translatable="yes">Microphone</property>
                             <property name="default-icon-name">microphone-disabled-symbolic</property>
@@ -129,7 +129,7 @@
                           </object>
                         </child>
                         <child>
-                          <object class="KoohaToggleButton">
+                          <object class="SnapgifToggleButton">
                             <property name="action-name">win.show-pointer</property>
                             <property name="text" translatable="yes">Pointer</property>
                             <property name="default-icon-name">mouse-wireless-disabled-symbolic</property>
@@ -351,7 +351,7 @@
                       </object>
                     </child>
                     <child>
-                      <object class="KoohaProgressIcon" id="flushing_progress_icon">
+                      <object class="SnapgifProgressIcon" id="flushing_progress_icon">
                         <property name="width-request">24</property>
                         <property name="height-request">24</property>
                         <property name="halign">center</property>
@@ -387,7 +387,7 @@
         <attribute name="action">app.shortcuts</attribute>
       </item>
       <item>
-        <attribute name="label" translatable="yes">_About Kooha</attribute>
+        <attribute name="label" translatable="yes">_About Snapgif</attribute>
         <attribute name="action">app.show-about</attribute>
       </item>
     </section>

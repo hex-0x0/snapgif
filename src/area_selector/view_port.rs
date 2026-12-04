@@ -75,7 +75,7 @@ impl CursorType {
 }
 
 #[derive(Clone, Copy, PartialEq, glib::Boxed)]
-#[boxed_type(name = "KoohaSelection", nullable)]
+#[boxed_type(name = "SnapgifSelection", nullable)]
 pub struct Selection {
     start_x: f32,
     start_y: f32,
@@ -172,7 +172,7 @@ mod imp {
     use super::*;
 
     #[derive(Debug, Default, glib::Properties, gtk::CompositeTemplate)]
-    #[template(resource = "/io/github/seadve/Kooha/ui/view_port.ui")]
+    #[template(resource = "/io/github/hex_0x0/Snapgif/ui/view_port.ui")]
     #[properties(wrapper_type = super::ViewPort)]
     pub struct ViewPort {
         #[property(get, set = Self::set_paintable, explicit_notify, nullable)]
@@ -194,7 +194,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for ViewPort {
-        const NAME: &'static str = "KoohaViewPort";
+        const NAME: &'static str = "SnapgifViewPort";
         type Type = super::ViewPort;
         type ParentType = gtk::Widget;
 

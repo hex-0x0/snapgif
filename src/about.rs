@@ -21,56 +21,50 @@ use crate::{
 pub fn present_dialog(parent: &impl IsA<gtk::Widget>) {
     let dialog = adw::AboutDialog::builder()
         .application_icon(APP_ID)
-        .application_name(gettext("Kooha"))
-        .developer_name("Dave Patrick Caberto")
+        .application_name(gettext("Snapgif"))
+        .developer_name("hex-0x0")
         .version(VERSION)
-        .copyright("© 2024 Dave Patrick Caberto")
-        .license_type(gtk::License::Gpl30)
-        .developers(vec![
-            "Dave Patrick Caberto",
-            "Mathiascode",
-            "Felix Weilbach",
-        ])
+        .copyright("© 2026 hex-0x0\n© 2024 Dave Patrick Caberto (Kooha)")
+        .license_type(gtk::License::Agpl30)
+        .developers(vec!["hex-0x0"])
         // Translators: Replace "translator-credits" with your names. Put a comma between.
         .translator_credits(gettext("translator-credits"))
-        .issue_url("https://github.com/SeaDve/Kooha/issues")
-        .support_url("https://github.com/SeaDve/Kooha/discussions")
+        .issue_url("https://github.com/hex-0x0/Snapgif/issues")
+        .website("https://github.com/hex-0x0/Snapgif")
         .debug_info(debug_info())
-        .debug_info_filename("kooha-debug-info")
-        .release_notes_version("2.3.0")
+        .debug_info_filename("snapgif-debug-info")
+        .release_notes_version("0.1.0")
         .release_notes(release_notes())
         .build();
 
-    dialog.add_link(&gettext("Donate"), "https://seadve.github.io/donate/");
-    dialog.add_link(&gettext("GitHub"), "https://github.com/SeaDve/Kooha");
-    dialog.add_link(
-        &gettext("Translate"),
-        "https://hosted.weblate.org/projects/seadve/kooha",
+    dialog.add_credit_section(
+        Some(&gettext("Based on Kooha by")),
+        &[
+            "Dave Patrick Caberto https://github.com/SeaDve/Kooha",
+            "Mathiascode",
+            "Felix Weilbach",
+        ],
+    );
+    dialog.add_legal_section(
+        "gifski",
+        Some("© Kornel Lesiński"),
+        gtk::License::Agpl30,
+        None,
     );
 
     dialog.present(Some(parent));
 }
 
 fn release_notes() -> &'static str {
-    r#"<p>This release contains new features and fixes:</p>
+    r#"<p>First release of Snapgif, based on Kooha 2.3.2:</p>
     <ul>
-      <li>Area selector window is now resizable</li>
-      <li>Previous selected area is now remembered</li>
-      <li>Logout and idle are now inhibited while recording</li>
-      <li>Video format and FPS are now shown in the main view</li>
-      <li>Notifications now show the duration and size of the recording</li>
-      <li>Notification actions now work even when the application is closed</li>
-      <li>Progress is now shown when flushing the recording</li>
-      <li>It is now much easier to pick from frame rate options</li>
-      <li>Actually fixed audio from stuttering and being cut on long recordings</li>
-      <li>Record audio in stereo rather than mono when possible</li>
-      <li>Recordings are no longer deleted when flushing is cancelled</li>
-      <li>Significant improvements in recording performance</li>
-      <li>Improved preferences dialog UI</li>
-      <li>Fixed incorrect output video orientation on certain compositors</li>
-      <li>Fixed incorrect focus on area selector</li>
-      <li>Fixed too small area selector window default size on HiDPI monitors</li>
-      <li>Updated translations</li>
+      <li>GIFs are encoded with gifski: much smaller files and no more hanging while saving</li>
+      <li>Review and trim GIFs before saving</li>
+      <li>Convert video files to GIF</li>
+      <li>Copy recordings to the clipboard from the notification</li>
+      <li>Quick GIF/Video switch, auto-stop and hide-while-recording options</li>
+      <li>Optional top bar icon and keyboard shortcut command</li>
+      <li>Area selector no longer captures itself and shows the selection size</li>
     </ul>"#
 }
 

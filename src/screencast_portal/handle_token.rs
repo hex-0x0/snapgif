@@ -9,7 +9,7 @@ pub struct HandleToken(String);
 
 impl HandleToken {
     pub fn new() -> Self {
-        Self(format!("kooha_{}", COUNTER.fetch_add(1, Ordering::Relaxed)))
+        Self(format!("snapgif_{}", COUNTER.fetch_add(1, Ordering::Relaxed)))
     }
 
     pub fn as_str(&self) -> &str {

@@ -488,7 +488,7 @@ fn trim_blocking(
 
     let written_for_writer = Arc::clone(written);
     let writer_thread = thread::Builder::new()
-        .name("kooha-gifski-trim".into())
+        .name("snapgif-gifski-trim".into())
         .spawn(move || -> Result<()> {
             let mut reporter = Reporter {
                 written: written_for_writer,

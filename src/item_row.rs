@@ -7,7 +7,7 @@ mod imp {
 
     #[derive(Default, glib::Properties, gtk::CompositeTemplate)]
     #[properties(wrapper_type  = super::ItemRow)]
-    #[template(resource = "/io/github/seadve/Kooha/ui/item_row.ui")]
+    #[template(resource = "/io/github/hex_0x0/Snapgif/ui/item_row.ui")]
     pub struct ItemRow {
         #[property(get, set = Self::set_title, explicit_notify)]
         pub(super) title: RefCell<String>,
@@ -32,7 +32,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for ItemRow {
-        const NAME: &'static str = "KoohaItemRow";
+        const NAME: &'static str = "SnapgifItemRow";
         type Type = super::ItemRow;
         type ParentType = gtk::Widget;
 

@@ -30,24 +30,24 @@ pub struct TrayState {
 }
 
 #[derive(Debug)]
-struct KoohaTray {
+struct SnapgifTray {
     tx: UnboundedSender<TrayCommand>,
     state: TrayState,
 }
 
-impl KoohaTray {
+impl SnapgifTray {
     fn send(&self, command: TrayCommand) {
         let _ = self.tx.unbounded_send(command);
     }
 }
 
-impl ksni::Tray for KoohaTray {
+impl ksni::Tray for SnapgifTray {
     fn id(&self) -> String {
         APP_ID.to_string()
     }
 
     fn title(&self) -> String {
-        "Kooha".to_string()
+        "Snapgif".to_string()
     }
 
     fn icon_name(&self) -> String {
@@ -90,7 +90,7 @@ impl ksni::Tray for KoohaTray {
             .into(),
             MenuItem::Separator,
             StandardItem {
-                label: gettext("Show Kooha"),
+                label: gettext("Show Snapgif"),
                 activate: Box::new(|tray: &mut Self| tray.send(TrayCommand::ShowWindow)),
                 ..Default::default()
             }
@@ -112,7 +112,7 @@ impl ksni::Tray for KoohaTray {
 }
 
 pub struct Tray {
-    handle: ksni::Handle<KoohaTray>,
+    handle: ksni::Handle<SnapgifTray>,
 }
 
 impl std::fmt::Debug for Tray {
@@ -129,7 +129,7 @@ impl Tray {
     ) -> anyhow::Result<Self> {
         let (tx, mut rx) = mpsc::unbounded();
 
-        let tray = KoohaTray { tx, state };
+        let tray = SnapgifTray { tx, state };
         // A sandboxed app may not own the default `org.kde.StatusNotifierItem-*` name.
         let is_sandboxed = std::path::Path::new("/.flatpak-info").exists();
         let handle = tray.disable_dbus_name(is_sandboxed).spawn().await?;

@@ -12,7 +12,7 @@ use crate::{
     profile::Profile,
 };
 
-#[gen_settings(file = "./data/io.github.seadve.Kooha.gschema.xml.in")]
+#[gen_settings(file = "./data/io.github.hex_0x0.Snapgif.gschema.xml.in")]
 #[gen_settings_define(key_name = "selection", arg_type = "Selection", ret_type = "Selection")]
 #[gen_settings_define(
     key_name = "selection-context",
@@ -61,18 +61,18 @@ impl Settings {
         let saving_location =
             glib::user_special_dir(glib::UserDirectory::Videos).unwrap_or_else(glib::home_dir);
 
-        let kooha_saving_location = saving_location.join("Kooha");
+        let snapgif_saving_location = saving_location.join("Snapgif");
 
-        if let Err(err) = fs::create_dir_all(&kooha_saving_location) {
+        if let Err(err) = fs::create_dir_all(&snapgif_saving_location) {
             tracing::warn!(
                 "Failed to create dir at `{}`: {:?}",
-                kooha_saving_location.display(),
+                snapgif_saving_location.display(),
                 err
             );
             return saving_location;
         }
 
-        kooha_saving_location
+        snapgif_saving_location
     }
 
     pub fn connect_saving_location_changed(

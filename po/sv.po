@@ -1,6 +1,6 @@
-# Swedish translations for Kooha.
+# Swedish translations for Snapgif.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the kooha package.
+# This file is distributed under the same license as the snapgif package.
 # Åke Engelbrektson <eson@svenskasprakfiler.se>, 2021.
 # Luna Jernberg <droidbittin@gmail.com>, 2021, 2022, 2023.
 # Kristoffer Grundström <swedishsailfishosuser@tutanota.com>, 2021, 2024.
@@ -9,13 +9,13 @@
 # bittin1ddc447d824349b2 <bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: kooha\n"
+"Project-Id-Version: snapgif\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 10:29+0000\n"
 "PO-Revision-Date: 2026-11-22 15:51+0000\n"
 "Last-Translator: bittin1ddc447d824349b2 "
 "<bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>\n"
-"Language-Team: Swedish <https://hosted.weblate.org/projects/seadve/kooha/sv/>"
+"Language-Team: Swedish <https://hosted.weblate.org/projects/seadve/snapgif/sv/>"
 "\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
@@ -24,77 +24,77 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 2026.12.dev0\n"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:2
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:7 src/about.rs:24
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Kooha"
-msgstr "Kooha"
+msgid "Snapgif"
+msgstr "Snapgif"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:3
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
 msgstr "Skärminspelare"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:5
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:8
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:5
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:8
 msgid "Elegantly record your screen"
 msgstr "Spela in din skärm på ett elegant sätt"
 
 #. Translators: These are search terms to find this application. Do NOT translate or localize the semicolons. The list MUST also end with a semicolon.
-#: data/io.github.seadve.Kooha.desktop.in.in:10
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:10
 msgid "Screencast;Recorder;Screen;Video;"
 msgstr "Skärmutsändning;Inspelare;Skärm;Video;"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:10
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:10
 msgid ""
 "Capture your screen in a intuitive and straightforward way without "
 "distractions."
 msgstr ""
 "Fånga din skärm på ett intuitivt och o-komplicerat sätt utan distraktioner."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:11
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Kooha is a simple screen recorder with a minimalist interface. You can just "
+"Snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Kooha är en enkel skärminspelare med ett minimalistiskt gränssnitt. Du kan "
+"Snapgif är en enkel skärminspelare med ett minimalistiskt gränssnitt. Du kan "
 "klicka på inspelningsknappen utan att behöva konfigurera en massa "
 "inställningar."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:13
-msgid "The main features of Kooha include the following:"
-msgstr "De huvudsakliga funktionerna i Kooha inkluderar följande:"
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
+msgid "The main features of Snapgif include the following:"
+msgstr "De huvudsakliga funktionerna i Snapgif inkluderar följande:"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:15
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
 msgstr "🎙️Spela in mikrofon, skrivbordsljud eller båda samtidigt"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:16
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:16
 msgid "📼 Support for WebM, MP4, GIF, and Matroska formats"
 msgstr "📼 Stöd för WebM, MP4, GIF och Matroska format"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:17
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:17
 msgid "🖥️ Select a monitor or a portion of the screen to record"
 msgstr "🖥️ Välj en bildskärm eller en del av skärmen att spela in"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:18
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:18
 msgid ""
 "🛠️ Configurable saving location, pointer visibility, frame rate, and delay"
 msgstr ""
 "🛠️ Konfigurerbar sparplats, pekarens synlighet, bildfrekvens och fördröjning"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:19
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:19
 msgid "🚀 Experimental hardware accelerated encoding"
 msgstr "🚀 Experimentell hårdvaruaccelererad avkodning"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:25
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:25
 msgid "Recording options and button to start recording"
 msgstr "Inspelningsalternativ och knapp för att starta inspelningen"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:29
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:29
 msgid "In-progress recording duration and button to stop recording"
 msgstr "Pågående inspelningslängd och knapp för att stoppa inspelningen"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:33
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:33
 msgid "Countdown to start recording and button to cancel recording"
 msgstr ""
 "Nedräkning för att starta inspelning och knapp för att avbryta inspelning"
@@ -294,8 +294,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Tangentbordsgenvägar"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Kooha"
-msgstr "_Om Kooha"
+msgid "_About Snapgif"
+msgstr "_Om Snapgif"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35
@@ -719,17 +719,17 @@ msgstr "Markering"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and \"It Doesn't Work\" "
-#~ "page in Kooha's readme page. ({})"
+#~ "page in Snapgif's readme page. ({})"
 #~ msgstr ""
-#~ "Kolla körtidsberoenden och sidan \"It Doesn't Work\" på Koohas ReadMe-"
+#~ "Kolla körtidsberoenden och sidan \"It Doesn't Work\" på Snapgifs ReadMe-"
 #~ "sida. ({})"
 
 #~ msgid ""
-#~ "A GStreamer plugin may not be installed. If not, please report to Kooha's "
+#~ "A GStreamer plugin may not be installed. If not, please report to Snapgif's "
 #~ "issue page. ({})"
 #~ msgstr ""
 #~ "Ett GStreamer-instick kanske inte är installerat. Om inte, rapportera på "
-#~ "Koohas ärendesida. ({})"
+#~ "Snapgifs ärendesida. ({})"
 
 #~ msgid "Screencast Portal Request Failed"
 #~ msgstr "Begäran om skärmsändningsportal misslyckades"
@@ -797,8 +797,8 @@ msgstr "Markering"
 #~ msgid "Keyboard Shortcuts"
 #~ msgstr "Tangenbordsgenvägar"
 
-#~ msgid "About Kooha"
-#~ msgstr "Om Kooha"
+#~ msgid "About Snapgif"
+#~ msgstr "Om Snapgif"
 
 #~ msgid "Sorry! An error has occured."
 #~ msgstr "Ett fel har uppstått."
@@ -858,9 +858,9 @@ msgstr "Markering"
 #~ msgstr "Enkel skärminspelare"
 
 #~ msgid ""
-#~ "Kooha is a simple screen recorder built with GTK. It allows you to record "
+#~ "Snapgif is a simple screen recorder built with GTK. It allows you to record "
 #~ "your screen and also audio from your microphone or desktop."
 #~ msgstr ""
-#~ "Kooha är en enkel skärminspelare byggd med GTK. Den låter dig spela in "
+#~ "Snapgif är en enkel skärminspelare byggd med GTK. Den låter dig spela in "
 #~ "vad som sker på din skärm och även ljudet från din mikrofon eller "
 #~ "skrivbordet."

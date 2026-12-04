@@ -6,5 +6,5 @@ option(
     'development'
   ],
   value: 'default',
-  description: 'The build profile for Kooha. One of "default" or "development".'
+  description: 'The build profile for Snapgif. One of "default" or "development".'
 )

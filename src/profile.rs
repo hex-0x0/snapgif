@@ -47,7 +47,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for Profile {
-        const NAME: &'static str = "KoohaProfile";
+        const NAME: &'static str = "SnapgifProfile";
         type Type = super::Profile;
     }
 
@@ -74,7 +74,7 @@ impl Profile {
 
         ALL.get_or_try_init(|| {
             let bytes = gio::resources_lookup_data(
-                "/io/github/seadve/Kooha/profiles.yml",
+                "/io/github/hex_0x0/Snapgif/profiles.yml",
                 gio::ResourceLookupFlags::NONE,
             )?;
             let profiles = serde_yaml::from_slice::<Profiles>(&bytes)?;
@@ -160,7 +160,7 @@ impl Profile {
         audio_srcs: Option<&gst::Element>,
         sink: &gst::Element,
     ) -> Result<()> {
-        let videoenc_bin = parse_bin("kooha-videoenc-bin", &self.data().videoenc_bin_str)?;
+        let videoenc_bin = parse_bin("snapgif-videoenc-bin", &self.data().videoenc_bin_str)?;
         debug_assert!(
             self.uses_gifski()
                 || videoenc_bin.iterate_elements().into_iter().any(|element| {
@@ -183,7 +183,7 @@ impl Profile {
                 videoenc_bin.link(sink)?;
             }
             (audioenc_str, Some(muxer_bin_str)) => {
-                let muxer_bin = parse_bin("kooha-muxer-bin", muxer_bin_str)?;
+                let muxer_bin = parse_bin("snapgif-muxer-bin", muxer_bin_str)?;
                 let muxer = muxer_bin
                     .iterate_elements()
                     .find(|element| {
@@ -201,7 +201,7 @@ impl Profile {
                     let audioenc_str = audioenc_str
                         .as_ref()
                         .context("Failed to handle audio srcs: Profile has no audio encoder")?;
-                    let audioenc_bin = parse_bin("kooha-audioenc-bin", audioenc_str)?;
+                    let audioenc_bin = parse_bin("snapgif-audioenc-bin", audioenc_str)?;
                     debug_assert!(audioenc_bin.iterate_elements().into_iter().any(|element| {
                         let factory = element.unwrap().factory().unwrap();
                         factory.has_type(gst::ElementFactoryType::AUDIO_ENCODER)

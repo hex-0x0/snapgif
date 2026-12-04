@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest a feature to help Kooha improve.
+about: Suggest a feature to help Snapgif improve.
 title: ''
 labels: ''
 assignees: ''
@@ -9,14 +9,14 @@ assignees: ''
 **Feature summary**
 
 <!--
-Describe what you would like to be able to do with Kooha that you
+Describe what you would like to be able to do with Snapgif that you
 currently cannot do.
 -->
 
 **How would you like it to work**
 
 <!--
-If you can think of a way Kooha might be able to do this, let us know
+If you can think of a way Snapgif might be able to do this, let us know
 here.
 -->
 

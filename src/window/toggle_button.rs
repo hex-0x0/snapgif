@@ -29,7 +29,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for ToggleButton {
-        const NAME: &'static str = "KoohaToggleButton";
+        const NAME: &'static str = "SnapgifToggleButton";
         type Type = super::ToggleButton;
         type ParentType = gtk::ToggleButton;
     }

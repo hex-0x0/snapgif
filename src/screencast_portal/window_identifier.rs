@@ -9,7 +9,7 @@ use gtk::{
 
 use std::{cell::RefCell, fmt};
 
-const WINDOW_HANDLE_KEY: &str = "kooha-wayland-window-handle";
+const WINDOW_HANDLE_KEY: &str = "snapgif-wayland-window-handle";
 
 type WindowHandleData = (Option<String>, u8);
 

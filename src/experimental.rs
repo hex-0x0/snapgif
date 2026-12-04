@@ -4,7 +4,7 @@ pub fn enabled_features() -> &'static [Feature] {
     static ENABLED_FEATURES: OnceLock<Vec<Feature>> = OnceLock::new();
 
     ENABLED_FEATURES.get_or_init(|| {
-        env::var("KOOHA_EXPERIMENTAL")
+        env::var("SNAPGIF_EXPERIMENTAL")
             .map(|val| {
                 val.split(',')
                     .filter_map(|raw_feature_str| {

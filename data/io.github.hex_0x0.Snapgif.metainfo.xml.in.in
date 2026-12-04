@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2024 Dave Patrick Caberto (Kooha) -->
+<!-- Copyright 2026 hex-0x0 -->
+<component type="desktop-application">
+  <id>@app-id@</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-or-later</project_license>
+  <name>Snapgif</name>
+  <summary>Capture your screen as a GIF</summary>
+  <description>
+    <p>Capture your screen as a GIF, as easily as taking a screenshot.</p>
+    <p>Pick a monitor, window or area, hit record, and get a small, high-quality GIF ready to paste.</p>
+    <ul>
+      <li>High-quality, small GIFs encoded with gifski</li>
+      <li>Review and trim a GIF before saving it</li>
+      <li>Convert existing video files to GIF</li>
+      <li>Copy the result to the clipboard from the notification</li>
+      <li>Optional top bar icon and a shortcut command for quick recording</li>
+      <li>Also records WebM, MP4 and Matroska video with audio</li>
+    </ul>
+    <p>Snapgif is based on Kooha by Dave Patrick Caberto.</p>
+  </description>
+  <url type="bugtracker">https://github.com/hex-0x0/Snapgif/issues</url>
+  <url type="homepage">https://github.com/hex-0x0/Snapgif</url>
+  <url type="vcs-browser">https://github.com/hex-0x0/Snapgif</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-04">
+      <description translate="no">
+        <p>First release of Snapgif, based on Kooha 2.3.2:</p>
+        <ul>
+          <li>GIFs are encoded with gifski: much smaller files and no more hanging while saving</li>
+          <li>Review and trim GIFs before saving</li>
+          <li>Convert video files to GIF</li>
+          <li>Copy recordings to the clipboard from the notification</li>
+          <li>Quick GIF/Video switch, auto-stop and hide-while-recording options</li>
+          <li>Optional top bar icon and keyboard shortcut command</li>
+          <li>Area selector no longer captures itself and shows the selection size</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+  <developer id="io.github.hex_0x0">
+    <name translate="no">hex-0x0</name>
+  </developer>
+  <translation type="gettext">@gettext-package@</translation>
+  <launchable type="desktop-id">@app-id@.desktop</launchable>
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </recommends>
+</component>

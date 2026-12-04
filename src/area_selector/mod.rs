@@ -22,7 +22,7 @@ use self::view_port::ViewPort;
 use crate::{application::Application, cancelled::Cancelled, pipeline, screencast_portal::Stream};
 
 const PREVIEW_FRAMERATE: gst::Fraction = gst::Fraction::from_integer(60);
-const FIRST_FRAME_MESSAGE_NAME: &str = "kooha-area-selector-first-frame";
+const FIRST_FRAME_MESSAGE_NAME: &str = "snapgif-area-selector-first-frame";
 const WINDOW_TO_MONITOR_SCALE_FACTOR: f64 = 0.4;
 
 // We can't get header bar height before the window is presented, so we assume "46" as the default.
@@ -69,7 +69,7 @@ mod imp {
     use super::*;
 
     #[derive(Debug, Default, gtk::CompositeTemplate)]
-    #[template(resource = "/io/github/seadve/Kooha/ui/area_selector.ui")]
+    #[template(resource = "/io/github/hex_0x0/Snapgif/ui/area_selector.ui")]
     pub struct AreaSelector {
         #[template_child]
         pub(super) window_title: TemplateChild<adw::WindowTitle>,
@@ -91,7 +91,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for AreaSelector {
-        const NAME: &'static str = "KoohaAreaSelector";
+        const NAME: &'static str = "SnapgifAreaSelector";
         type Type = super::AreaSelector;
         type ParentType = adw::Window;
 
@@ -288,7 +288,7 @@ impl AreaSelector {
         // This is enabled by setting `GST_DEBUG_DUMP_DOT_DIR` to a directory (e.g. `GST_DEBUG_DUMP_DOT_DIR=.`).
         pipeline.debug_to_dot_file_with_ts(
             gst::DebugGraphDetails::VERBOSE,
-            "kooha-area-selector-pipeline",
+            "snapgif-area-selector-pipeline",
         );
 
         // The stream is no longer needed once we have the still frame.

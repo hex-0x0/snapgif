@@ -95,7 +95,7 @@ impl PipelineBuilder {
         let videosrc_bin = make_videosrc_bin(self.fd, &self.streams, self.framerate)
             .context("Failed to create videosrc bin")?;
         let videoenc_queue = gst::ElementFactory::make("queue")
-            .name("kooha-videoenc-queue")
+            .name("snapgif-videoenc-queue")
             .build()?;
         let filesink = if let Some(sink) = &self.sink {
             sink.clone()
@@ -135,9 +135,9 @@ impl PipelineBuilder {
 
             let pulsesrcs = [
                 self.record_desktop_audio
-                    .then(|| make_pulsesrc(DeviceClass::Sink, "kooha-desktop-audio-src")),
+                    .then(|| make_pulsesrc(DeviceClass::Sink, "snapgif-desktop-audio-src")),
                 self.record_microphone
-                    .then(|| make_pulsesrc(DeviceClass::Source, "kooha-microphone-src")),
+                    .then(|| make_pulsesrc(DeviceClass::Source, "snapgif-microphone-src")),
             ];
             let audiosrc_bin = make_audiosrc_bin(
                 &pulsesrcs
@@ -147,7 +147,7 @@ impl PipelineBuilder {
             )
             .context("Failed to create audiosrc bin")?;
             let audioenc_queue = gst::ElementFactory::make("queue")
-                .name("kooha-audioenc-queue")
+                .name("snapgif-audioenc-queue")
                 .build()?;
 
             pipeline.add_many([audiosrc_bin.upcast_ref(), &audioenc_queue])?;
@@ -276,7 +276,7 @@ pub fn make_videosrc_bin(
 ) -> Result<gst::Bin> {
     // TODO Create a bin that hotswaps compositor depending whether gl is supported or not.
 
-    let bin = gst::Bin::builder().name("kooha-pipewiresrc-bin").build();
+    let bin = gst::Bin::builder().name("snapgif-pipewiresrc-bin").build();
 
     let videorate = gst::ElementFactory::make("videorate")
         .property("skip-to-first", true)
@@ -384,7 +384,7 @@ fn make_pulsesrc(class: DeviceClass, element_name: &str) -> Result<gst::Element>
 fn make_audiosrc_bin<'a>(
     pulsesrcs: impl IntoIterator<Item = &'a gst::Element>,
 ) -> Result<gst::Bin> {
-    let bin = gst::Bin::builder().name("kooha-pulsesrc-bin").build();
+    let bin = gst::Bin::builder().name("snapgif-pulsesrc-bin").build();
 
     let caps = gst::Caps::builder_full()
         .structure(

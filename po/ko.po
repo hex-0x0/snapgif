@@ -1,19 +1,19 @@
-# Korean translation of Kooha in the GNOME circle.
-# Copyright (C) Kooha authors and many contributors.
-# This file is distributed under the same license as the kooha package.
+# Korean translation of Snapgif in the GNOME circle.
+# Copyright (C) Snapgif authors and many contributors.
+# This file is distributed under the same license as the snapgif package.
 # Seong-ho Cho <shcho@gnome.org>, 2021.
 # 정지우 <jgw1010@ajou.ac.kr>, 2023.
 # 이승훈 <shlee23e@gmail.com>, 2026.
 # Automatic translation add-on <noreply-addon-autotranslate@weblate.org>, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: kooha\n"
+"Project-Id-Version: snapgif\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 10:29+0000\n"
 "PO-Revision-Date: 2026-06-05 06:45+0000\n"
 "Last-Translator: Automatic translation add-on <noreply-addon-"
 "autotranslate@weblate.org>\n"
-"Language-Team: Korean <https://hosted.weblate.org/projects/seadve/kooha/ko/"
+"Language-Team: Korean <https://hosted.weblate.org/projects/seadve/snapgif/ko/"
 ">\n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
@@ -22,76 +22,76 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Weblate 2026.6\n"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:2
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:7 src/about.rs:24
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Kooha"
+msgid "Snapgif"
 msgstr "쿠하"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:3
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.desktop.in.in:5
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:8
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:5
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:8
 msgid "Elegantly record your screen"
 msgstr "화면을 우아하게 녹화해보세요"
 
 #. Translators: These are search terms to find this application. Do NOT translate or localize the semicolons. The list MUST also end with a semicolon.
-#: data/io.github.seadve.Kooha.desktop.in.in:10
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:10
 msgid "Screencast;Recorder;Screen;Video;"
 msgstr ""
 "Screencast;스크린캐스트;생방송;방송;Recorder;레코더;Screen;화면;스크린;Video;"
 "비디오;동영상;영상;"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:10
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:10
 msgid ""
 "Capture your screen in a intuitive and straightforward way without "
 "distractions."
 msgstr "방해 요소 없이 직관적이고 간편한 방식으로 화면을 캡처하세요."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:11
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Kooha is a simple screen recorder with a minimalist interface. You can just "
+"Snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
 "쿠하는 최소주의를 지향하는 인터페이스를 갖춘 간단한 화면 녹화기입니다. 번거로"
 "운 설정을 하지 않고 그냥 녹화 단추만 눌러 녹화할 수 있습니다."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:13
-msgid "The main features of Kooha include the following:"
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
+msgid "The main features of Snapgif include the following:"
 msgstr "쿠하의 주요 기능은 다음과 같습니다:"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:15
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
 msgstr "🎙️ 마이크, 데스크톱 오디오 또는 모두 동시에 녹음하세요"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:16
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:16
 msgid "📼 Support for WebM, MP4, GIF, and Matroska formats"
 msgstr "📼 WebM, MP4, GIF 및 Matroska 형식 지원"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:17
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:17
 msgid "🖥️ Select a monitor or a portion of the screen to record"
 msgstr "🖥️ 녹화할 모니터 또는 화면 영역을 선택하세요"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:18
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:18
 msgid ""
 "🛠️ Configurable saving location, pointer visibility, frame rate, and delay"
 msgstr "🛠️ 저장 위치, 포인터 표시, 프레임 속도 및 지연 시간 설정 가능"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:19
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:19
 msgid "🚀 Experimental hardware accelerated encoding"
 msgstr "🚀 실험적 하드웨어 가속 인코딩"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:25
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:25
 msgid "Recording options and button to start recording"
 msgstr "녹화 옵션 및 녹화 시작 버튼"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:29
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:29
 msgid "In-progress recording duration and button to stop recording"
 msgstr "진행 중인 녹화 시간 및 녹화 중지 버튼"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:33
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:33
 msgid "Countdown to start recording and button to cancel recording"
 msgstr "녹화 시작 카운트다운 및 녹화 취소 버튼"
 
@@ -295,7 +295,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_키보드 단축키"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Kooha"
+msgid "_About Snapgif"
 msgstr "쿠하 정보(_A)"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
@@ -629,26 +629,26 @@ msgstr "선택"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/SeaDve/Kooha#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
-#~ "런타임 의존 요소와 <a href=\"https://github.com/SeaDve/Kooha#-it-doesnt-"
+#~ "런타임 의존 요소와 <a href=\"https://github.com/hex-0x0/Snapgif#-it-doesnt-"
 #~ "work\">It Doesn't Work 페이지(영문)</a>를 확인하십시오."
 
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If not, please report to <a "
-#~ "href=\"https://github.com/SeaDve/Kooha/issues\">Kooha's issue page</a>."
+#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</a>."
 #~ msgstr ""
 #~ "지스트리머 플러그인을 설치하지 않은 것 같습니다. 이미 설치했다면 <a "
-#~ "href=\"https://github.com/SeaDve/Kooha/issues\">쿠하 문제 보고 페이지</a>"
+#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">쿠하 문제 보고 페이지</a>"
 #~ "에 보고하십시오."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If not, something went wrong "
-#~ "and please report to <a href=\"https://github.com/SeaDve/Kooha/"
-#~ "issues\">Kooha's issue page</a>."
+#~ "and please report to <a href=\"https://github.com/hex-0x0/Snapgif/"
+#~ "issues\">Snapgif's issue page</a>."
 #~ msgstr ""
 #~ "저장 위치가 있는지 확인하십시오. 저장 위치가 있다면, 뭔가 잘못되었을 수 있"
-#~ "으므로 <a href=\"https://github.com/SeaDve/Kooha/issues\">쿠하 문제 보고 "
+#~ "으므로 <a href=\"https://github.com/hex-0x0/Snapgif/issues\">쿠하 문제 보고 "
 #~ "페이지</a>에 보고하십시오."
 
 #~ msgid ""

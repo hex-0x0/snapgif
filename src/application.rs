@@ -29,7 +29,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for Application {
-        const NAME: &'static str = "KoohaApplication";
+        const NAME: &'static str = "SnapgifApplication";
         type Type = super::Application;
         type ParentType = adw::Application;
     }
@@ -86,7 +86,7 @@ impl Application {
     pub fn new() -> Self {
         glib::Object::builder()
             .property("application-id", APP_ID)
-            .property("resource-base-path", "/io/github/seadve/Kooha/")
+            .property("resource-base-path", "/io/github/hex_0x0/Snapgif/")
             .build()
     }
 
@@ -169,7 +169,7 @@ impl Application {
     /// Notification shown while the window is hidden during a recording.
     pub fn send_recording_notification(&self) {
         let notification = gio::Notification::new(&gettext("Recording"));
-        notification.set_body(Some(&gettext("Kooha is recording your screen")));
+        notification.set_body(Some(&gettext("Snapgif is recording your screen")));
         notification.set_default_action("app.show-window");
         notification.add_button(&gettext("Stop"), "app.stop-recording");
 
@@ -307,7 +307,7 @@ impl Application {
     }
 
     pub fn run(&self) -> glib::ExitCode {
-        tracing::info!("Kooha ({})", APP_ID);
+        tracing::info!("Snapgif ({})", APP_ID);
         tracing::info!("Version: {} ({})", VERSION, PROFILE);
         tracing::info!("Datadir: {}", PKGDATADIR);
 

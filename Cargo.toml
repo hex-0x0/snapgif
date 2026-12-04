@@ -1,8 +1,8 @@
 [package]
-name = "kooha"
-version = "2.3.2"
-authors = ["Dave Patrick Caberto <davecruz48@gmail.com>"]
-license = "GPL-3.0-or-later"
+name = "snapgif"
+version = "0.1.0"
+authors = ["hex-0x0", "Dave Patrick Caberto (Kooha)"]
+license = "AGPL-3.0-or-later"
 edition = "2024"
 rust-version = "1.90"
 

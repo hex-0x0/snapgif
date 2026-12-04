@@ -1,6 +1,6 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the kooha package.
+# This file is distributed under the same license as the snapgif package.
 # Jiri Grönroos <jiri.gronroos@iki.fi>, 2021, 2022, 2023, 2024, 2025.
 # Jan Kuparinen <copper_fin@hotmail.com>, 2021.
 # Ricky Tigg <ricky.tigg@gmail.com>, 2022, 2025.
@@ -9,12 +9,12 @@
 # Automatic translation add-on <noreply-addon-autotranslate@weblate.org>, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: kooha\n"
+"Project-Id-Version: snapgif\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 10:29+0000\n"
 "PO-Revision-Date: 2026-09-18 11:51+0000\n"
 "Last-Translator: Linus Virtanen <linus.virtanen@protonmail.com>\n"
-"Language-Team: Finnish <https://hosted.weblate.org/projects/seadve/kooha/fi/"
+"Language-Team: Finnish <https://hosted.weblate.org/projects/seadve/snapgif/fi/"
 ">\n"
 "Language: fi\n"
 "MIME-Version: 1.0\n"
@@ -23,27 +23,27 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 2026.10.dev0\n"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:2
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:7 src/about.rs:24
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Kooha"
-msgstr "Kooha"
+msgid "Snapgif"
+msgstr "Snapgif"
 
-#: data/io.github.seadve.Kooha.desktop.in.in:3
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
 msgstr ""
 
-#: data/io.github.seadve.Kooha.desktop.in.in:5
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:8
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:5
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:8
 msgid "Elegantly record your screen"
 msgstr "Tallenna näyttösi tapahtumat elegantisti"
 
 #. Translators: These are search terms to find this application. Do NOT translate or localize the semicolons. The list MUST also end with a semicolon.
-#: data/io.github.seadve.Kooha.desktop.in.in:10
+#: data/io.github.hex_0x0.Snapgif.desktop.in.in:10
 msgid "Screencast;Recorder;Screen;Video;"
 msgstr "Screencast;Recorder;Screen;Video;tallennin;kuvankaappaus;nauhoitus;"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:10
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:10
 msgid ""
 "Capture your screen in a intuitive and straightforward way without "
 "distractions."
@@ -51,53 +51,53 @@ msgstr ""
 "Kaappaa näytölläsi tapahtuvaa toimintaa intuitiivisella ja suoraviivaisella "
 "tavalla ilman häiriötekijöitä."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:11
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Kooha is a simple screen recorder with a minimalist interface. You can just "
+"Snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Kooha on yksinkertainen sovellus, jonka avulla voit nauhoittaa näytölläsi "
+"Snapgif on yksinkertainen sovellus, jonka avulla voit nauhoittaa näytölläsi "
 "tapahtuvat asiat. Napsauta vain nauhoituspainiketta ja vältä lukuisten "
 "asetusten kanssa säätäminen."
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:13
-msgid "The main features of Kooha include the following:"
-msgstr "Koohan keskeisimmät ominaisuudet:"
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
+msgid "The main features of Snapgif include the following:"
+msgstr "Snapgifn keskeisimmät ominaisuudet:"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:15
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
 msgstr ""
 "🎙️ Tallenna ääntä mikrofonista, työpöydän äänilähteestä tai molemmista "
 "samanaikaisesti"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:16
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:16
 msgid "📼 Support for WebM, MP4, GIF, and Matroska formats"
 msgstr "📼 Tiedostomuototuki WebM, MP4, GIF ja Matroska"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:17
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:17
 msgid "🖥️ Select a monitor or a portion of the screen to record"
 msgstr "🖥️ Valitse näyttö tai alue näytöltä tallennettavaksi"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:18
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:18
 msgid ""
 "🛠️ Configurable saving location, pointer visibility, frame rate, and delay"
 msgstr ""
 "🛠️ Mukautettava tallennussijainti, osoittimen näkyvyys, kuvanopeus ja viive"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:19
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:19
 msgid "🚀 Experimental hardware accelerated encoding"
 msgstr "🚀 Kokeellinen laitteistokiihdytetty enkoodaus"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:25
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:25
 msgid "Recording options and button to start recording"
 msgstr "Tallennuksen vaihtoehdot ja painike joka aloittaa tallennuksen"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:29
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:29
 msgid "In-progress recording duration and button to stop recording"
 msgstr ""
 "Toimessa olevan tallennuksen kesto ja painike joka lopettaa tallennuksen"
 
-#: data/io.github.seadve.Kooha.metainfo.xml.in.in:33
+#: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:33
 msgid "Countdown to start recording and button to cancel recording"
 msgstr ""
 "Lähtölaskenta tallennuksen aloittamiseen ja painike tallentamisen "
@@ -298,8 +298,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Pikanäppäimet"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Kooha"
-msgstr "_Tietoja - Kooha"
+msgid "_About Snapgif"
+msgstr "_Tietoja - Snapgif"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35
@@ -706,11 +706,11 @@ msgstr "Valinta"
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If it is installed but still "
 #~ "does not work properly, please report to <a href=\"https://github.com/"
-#~ "SeaDve/Kooha/issues\">Kooha's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
 #~ msgstr ""
 #~ "GStreamer-lisäosaa ei ehkä ole asennettu. Jos se on asennettu, mutta ei "
 #~ "vieläkään toimi kunnolla, ilmoita siitä <a href=\"https://github.com/"
-#~ "SeaDve/Kooha/issues\">Koohan vikailmoitusjärjestelmään</a>."
+#~ "SeaDve/Snapgif/issues\">Snapgifn vikailmoitusjärjestelmään</a>."
 
 #~ msgid "Record Computer Sounds"
 #~ msgstr "Nauhoita tietokoneen äänet"
@@ -747,37 +747,37 @@ msgstr "Valinta"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/SeaDve/Kooha#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
 #~ "Varmista, että tarkistat ajonaikaiset riippuvuudet ja <a href=\"https://"
-#~ "github.com/SeaDve/Kooha#-it-doesnt-work\">Se ei toimi -sivun</a>."
+#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">Se ei toimi -sivun</a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists or is accessible. If it "
 #~ "actually exists or is accessible, something went wrong and please report "
-#~ "to <a href=\"https://github.com/SeaDve/Kooha/issues\">Kooha's issue page</"
+#~ "to <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</"
 #~ "a>."
 #~ msgstr ""
 #~ "Varmista, että tallennuspaikka on olemassa tai että se on käytettävissä. "
 #~ "Jos se todella on olemassa tai on käytettävissä, jokin meni pieleen. "
-#~ "Ilmoita <a href=\"https://github.com/SeaDve/Kooha/issues\">Koohan "
+#~ "Ilmoita <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgifn "
 #~ "ongelmasivulle</a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If it actually exists, "
 #~ "something went wrong and please report to <a href=\"https://github.com/"
-#~ "SeaDve/Kooha/issues\">Kooha's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Varmista, että tallennuspaikka on olemassa. Jos se todella on olemassa, "
 #~ "jotain meni pieleen. Ilmoita siitä <a href=\"https://github.com/SeaDve/"
-#~ "Kooha/issues\">Koohan vikailmoitusjärjestelmään</a>."
+#~ "Snapgif/issues\">Snapgifn vikailmoitusjärjestelmään</a>."
 
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If not, please report to <a "
-#~ "href=\"https://github.com/SeaDve/Kooha/issues\">Kooha's issue page</a>."
+#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</a>."
 #~ msgstr ""
 #~ "GStreamer-liitännäistä ei välttämättä ole asennettu. Jos ei, ilmoita "
-#~ "ongelmasta <a href=\"https://github.com/SeaDve/Kooha/issues\">Koohan "
+#~ "ongelmasta <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgifn "
 #~ "vikailmoitusjärjestelmään</a>."
 
 #~ msgid ""

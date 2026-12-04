@@ -32,7 +32,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for ProgressIcon {
-        const NAME: &'static str = "KoohaProgressIcon";
+        const NAME: &'static str = "SnapgifProgressIcon";
         type Type = super::ProgressIcon;
         type ParentType = gtk::Widget;
     }

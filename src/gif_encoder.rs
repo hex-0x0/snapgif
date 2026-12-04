@@ -95,7 +95,7 @@ impl GifEncoder {
             .field("format", "RGBA")
             .build();
         let appsink = gst::ElementFactory::make("appsink")
-            .name("kooha-gifski-sink")
+            .name("snapgif-gifski-sink")
             .property("caps", &caps)
             // Don't drop frames to keep up with the clock; gifski gets all of them.
             .property("sync", false)
@@ -137,7 +137,7 @@ impl GifEncoder {
 
         let shared = Arc::clone(&self.shared);
         thread::Builder::new()
-            .name("kooha-gifski".into())
+            .name("snapgif-gifski".into())
             .spawn(move || {
                 let mut reporter = Reporter { shared };
                 let mut out = BufWriter::new(file);
