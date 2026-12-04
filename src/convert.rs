@@ -240,11 +240,10 @@ fn build_pipeline(
                 .build(),
         )
         .build()?;
-    let convert2 = gst::ElementFactory::make("videoconvert").build()?;
     let sink = encoder.make_sink()?;
 
-    pipeline.add_many([&decodebin, &convert, &scale, &rate, &capsfilter, &convert2, &sink])?;
-    gst::Element::link_many([&convert, &scale, &rate, &capsfilter, &convert2, &sink])?;
+    pipeline.add_many([&decodebin, &convert, &scale, &rate, &capsfilter, &sink])?;
+    gst::Element::link_many([&convert, &scale, &rate, &capsfilter, &sink])?;
 
     let video_sink_pad = convert.static_pad("sink").unwrap();
     decodebin.connect_pad_added(move |decodebin, pad| {

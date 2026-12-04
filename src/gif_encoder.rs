@@ -118,7 +118,16 @@ impl GifEncoder {
                 .build(),
         );
 
-        Ok(appsink.upcast())
+        // Screen streams usually arrive as BGRx, so convert to the RGBA the
+        // appsink accepts; without this the source fails with not-negotiated.
+        let videoconvert = gst::ElementFactory::make("videoconvert").build()?;
+        let bin = gst::Bin::builder().name("snapgif-gifski-bin").build();
+        bin.add_many([&videoconvert, appsink.upcast_ref()])?;
+        videoconvert.link(&appsink)?;
+        let sink_pad = videoconvert.static_pad("sink").unwrap();
+        bin.add_pad(&gst::GhostPad::with_target(&sink_pad)?)?;
+
+        Ok(bin.upcast())
     }
 
     /// Opens the output file and starts the writer thread. Must be called
