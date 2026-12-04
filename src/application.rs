@@ -10,7 +10,7 @@ use crate::{
     config::{APP_ID, PKGDATADIR, PROFILE, VERSION},
     format,
     preferences_dialog::PreferencesDialog,
-    settings::Settings,
+    settings::{CaptureMode, Settings},
     tray::{Tray, TrayCommand, TrayState},
     window::{self, Window},
 };
@@ -51,6 +51,25 @@ mod imp {
             window.present();
         }
 
+        fn handle_local_options(
+            &self,
+            options: &glib::VariantDict,
+        ) -> std::ops::ControlFlow<glib::ExitCode> {
+            if options.contains("record-area") {
+                let obj = self.obj();
+                if let Err(err) = obj.register(gio::Cancellable::NONE) {
+                    tracing::error!("Failed to register application: {:?}", err);
+                    return std::ops::ControlFlow::Break(glib::ExitCode::FAILURE);
+                }
+                gio::prelude::ActionGroupExt::activate_action(&*obj, "record-area", None);
+                if obj.is_remote() {
+                    return std::ops::ControlFlow::Break(glib::ExitCode::SUCCESS);
+                }
+            }
+
+            self.parent_handle_local_options(options)
+        }
+
         fn startup(&self) {
             self.parent_startup();
 
@@ -84,10 +103,19 @@ glib::wrapper! {
 
 impl Application {
     pub fn new() -> Self {
-        glib::Object::builder()
+        let app: Self = glib::Object::builder()
             .property("application-id", APP_ID)
             .property("resource-base-path", "/io/github/hex_0x0/Snapgif/")
-            .build()
+            .build();
+        app.add_main_option(
+            "record-area",
+            glib::Char::from(b'a'),
+            glib::OptionFlags::NONE,
+            glib::OptionArg::None,
+            "Select an area and start recording it, or stop the current recording",
+            None,
+        );
+        app
     }
 
     /// Returns the global instance of `Application`.
@@ -186,6 +214,22 @@ impl Application {
         if let Err(err) = WidgetExt::activate_action(&window, "win.toggle-record", None) {
             tracing::warn!("Failed to toggle record: {:?}", err);
         }
+    }
+
+    /// Opens the area selector and starts recording it, or stops the current
+    /// recording. Meant for a global shortcut such as Ctrl+Print.
+    pub fn record_area(&self) {
+        let window = self.window();
+        if window.is_recording() {
+            self.toggle_record();
+            return;
+        }
+        if window.is_busy() {
+            window.present();
+            return;
+        }
+        self.settings().set_capture_mode(CaptureMode::Selection);
+        self.toggle_record();
     }
 
     /// Copies the file at `uri` to the clipboard, so it can be pasted in other apps.
@@ -392,6 +436,11 @@ impl Application {
                 obj.toggle_record();
             })
             .build();
+        let record_area_action = gio::ActionEntry::builder("record-area")
+            .activate(|obj: &Self, _, _| {
+                obj.record_area();
+            })
+            .build();
         let stop_recording_action = gio::ActionEntry::builder("stop-recording")
             .activate(|obj: &Self, _, _| {
                 if obj.window().is_recording() {
@@ -421,6 +470,7 @@ impl Application {
             copy_to_clipboard_action,
             show_window_action,
             toggle_record_action,
+            record_area_action,
             stop_recording_action,
             quit_action,
             show_preferences_action,

@@ -560,8 +560,8 @@ mod tests {
 fn toggle_record_command() -> String {
     let app_id = crate::config::APP_ID;
     if Path::new("/.flatpak-info").exists() {
-        format!("flatpak run --command=gapplication {app_id} action {app_id} toggle-record")
+        format!("flatpak run {app_id} --record-area")
     } else {
-        format!("gapplication action {app_id} toggle-record")
+        "snapgif --record-area".to_string()
     }
 }
