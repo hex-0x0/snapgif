@@ -52,10 +52,11 @@ supported:
   - id: gif
     name: GIF
     extension: gif
-    suggested-max-fps: 24
+    suggested-max-fps: 30
+    # Frames are encoded with gifski after videoenc; see `src/gif_encoder.rs`.
+    gifski: true
     videoenc: >
       videoconvert chroma-mode=none dither=none matrix-mode=output-only n-threads=${N_THREADS} !
-      gifenc repeat=-1 speed=30 !
       queue
 
 experimental:

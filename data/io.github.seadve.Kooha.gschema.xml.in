@@ -29,6 +29,32 @@
     <key type="(ii)" name="framerate">
       <default>(30, 1)</default>
     </key>
+    <key type="u" name="gif-quality">
+      <range min="1" max="100"/>
+      <default>90</default>
+    </key>
+    <key type="u" name="gif-max-width">
+      <default>1280</default>
+    </key>
+    <key type="u" name="gif-framerate">
+      <range min="1" max="50"/>
+      <default>15</default>
+    </key>
+    <key type="b" name="review-gif-before-saving">
+      <default>true</default>
+    </key>
+    <key type="u" name="auto-stop-seconds">
+      <default>0</default>
+    </key>
+    <key type="b" name="hide-window-while-recording">
+      <default>true</default>
+    </key>
+    <key type="s" name="previous-video-profile-id">
+      <default>"webm-vp8"</default>
+    </key>
+    <key type="b" name="show-tray-icon">
+      <default>false</default>
+    </key>
     <key type="s" name="screencast-restore-token">
       <default>""</default>
     </key>

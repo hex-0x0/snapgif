@@ -24,6 +24,7 @@ pub struct PipelineBuilder {
     record_desktop_audio: bool,
     record_microphone: bool,
     select_area_data: Option<SelectAreaData>,
+    sink: Option<gst::Element>,
 }
 
 impl PipelineBuilder {
@@ -43,6 +44,7 @@ impl PipelineBuilder {
             record_desktop_audio: false,
             record_microphone: false,
             select_area_data: None,
+            sink: None,
         }
     }
 
@@ -58,6 +60,12 @@ impl PipelineBuilder {
 
     pub fn select_area_data(&mut self, data: SelectAreaData) -> &mut Self {
         self.select_area_data = Some(data);
+        self
+    }
+
+    /// Uses `sink` instead of a filesink writing to `file_path`.
+    pub fn sink(&mut self, sink: gst::Element) -> &mut Self {
+        self.sink = Some(sink);
         self
     }
 
@@ -89,14 +97,18 @@ impl PipelineBuilder {
         let videoenc_queue = gst::ElementFactory::make("queue")
             .name("kooha-videoenc-queue")
             .build()?;
-        let filesink = gst::ElementFactory::make("filesink")
-            .property(
-                "location",
-                self.file_path
-                    .to_str()
-                    .context("Could not convert file path to string")?,
-            )
-            .build()?;
+        let filesink = if let Some(sink) = &self.sink {
+            sink.clone()
+        } else {
+            gst::ElementFactory::make("filesink")
+                .property(
+                    "location",
+                    self.file_path
+                        .to_str()
+                        .context("Could not convert file path to string")?,
+                )
+                .build()?
+        };
         pipeline.add_many([videosrc_bin.upcast_ref(), &videoenc_queue, &filesink])?;
 
         if let Some(ref data) = self.select_area_data {

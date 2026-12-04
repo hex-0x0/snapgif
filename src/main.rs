@@ -31,6 +31,7 @@ mod config;
 mod device;
 mod experimental;
 mod format;
+mod gif_encoder;
 mod help;
 mod i18n;
 mod item_row;
@@ -41,6 +42,8 @@ mod recording;
 mod screencast_portal;
 mod settings;
 mod timer;
+mod tray;
+mod trim_dialog;
 mod window;
 
 use gettextrs::{LocaleCategory, gettext};

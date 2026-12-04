@@ -9,7 +9,7 @@ use gtk::{
     glib::{self, clone},
 };
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use self::{progress_icon::ProgressIcon, toggle_button::ToggleButton};
 use crate::{
@@ -18,9 +18,12 @@ use crate::{
     config::PROFILE,
     format,
     help::ContextWithHelp,
+    i18n::gettext_f,
     preferences_dialog::PreferencesDialog,
+    profile::Profile,
     recording::{NoProfileError, Recording, RecordingState},
-    settings::CaptureMode,
+    settings::{CaptureMode, Settings},
+    trim_dialog::{self, ReviewOutcome},
 };
 
 mod imp {
@@ -44,6 +47,8 @@ mod imp {
         #[template_child]
         pub(super) recording_time_label: TemplateChild<gtk::Label>,
         #[template_child]
+        pub(super) recording_size_label: TemplateChild<gtk::Label>,
+        #[template_child]
         pub(super) pause_record_button: TemplateChild<gtk::Button>,
         #[template_child]
         pub(super) delay_page: TemplateChild<gtk::Box>,
@@ -52,8 +57,14 @@ mod imp {
         #[template_child]
         pub(super) flushing_page: TemplateChild<gtk::Box>,
         #[template_child]
+        pub(super) flushing_title_label: TemplateChild<gtk::Label>,
+        #[template_child]
+        pub(super) flushing_detail_label: TemplateChild<gtk::Label>,
+        #[template_child]
         pub(super) flushing_progress_icon: TemplateChild<ProgressIcon>,
 
+        /// Whether the window was minimized because a recording started.
+        pub(super) is_hidden_for_recording: Cell<bool>,
         pub(super) inhibit_cookie: RefCell<Option<u32>>,
         pub(super) recording: RefCell<Option<(Recording, Vec<glib::SignalHandlerId>)>>,
     }
@@ -160,6 +171,20 @@ glib::wrapper! {
 impl Window {
     pub fn new(app: &Application) -> Self {
         glib::Object::builder().property("application", app).build()
+    }
+
+    /// Returns `true` if a recording is running or paused.
+    pub fn is_recording(&self) -> bool {
+        self.imp()
+            .recording
+            .borrow()
+            .as_ref()
+            .is_some_and(|(recording, _)| {
+                matches!(
+                    recording.state(),
+                    RecordingState::Recording | RecordingState::Paused
+                )
+            })
     }
 
     /// Returns `true` if the window is busy with a recording.
@@ -353,8 +378,14 @@ impl Window {
                 #[weak(rename_to = obj)]
                 self,
                 move |recording| {
+                    let imp = obj.imp();
                     let formatted_time = format::digital_clock(recording.duration());
-                    obj.imp().recording_time_label.set_label(&formatted_time);
+                    imp.recording_time_label.set_label(&formatted_time);
+                    let formatted_size = recording
+                        .file_size()
+                        .map(|size| glib::format_size(size).to_string())
+                        .unwrap_or_default();
+                    imp.recording_size_label.set_label(&formatted_size);
                 }
             )),
             recording.connect_finished(clone!(
@@ -407,18 +438,40 @@ impl Window {
         match res {
             Ok((recording_file, duration)) => {
                 let duration = *duration;
+                let is_gif = recording_file
+                    .path()
+                    .is_some_and(|path| path.extension().is_some_and(|ext| ext == "gif"));
+                let review = is_gif && Application::get().settings().review_gif_before_saving();
                 glib::spawn_future_local(clone!(
+                    #[weak(rename_to = obj)]
+                    self,
                     #[strong]
                     recording_file,
                     async move {
+                        let duration = if review {
+                            match trim_dialog::review(&obj, &recording_file).await {
+                                Ok(ReviewOutcome::Saved { duration }) => duration,
+                                Ok(ReviewOutcome::Discarded) => return,
+                                Err(err) => {
+                                    tracing::error!("Failed to review GIF: {:?}", err);
+                                    obj.present_recording_error_dialog(
+                                        &err.context(gettext("Failed to trim GIF")),
+                                    );
+                                    duration
+                                }
+                            }
+                        } else {
+                            duration
+                        };
+
                         let app = Application::get();
                         app.send_record_success_notification(&recording_file, duration)
                             .await;
+
+                        let recent_manager = gtk::RecentManager::default();
+                        recent_manager.add_item(&recording_file.uri());
                     }
                 ));
-
-                let recent_manager = gtk::RecentManager::default();
-                recent_manager.add_item(&recording_file.uri());
             }
             Err(err) => {
                 if err.is::<Cancelled>() {
@@ -483,10 +536,13 @@ impl Window {
 
         match state {
             RecordingState::Init | RecordingState::Finished => {
+                self.unhide_after_recording();
+
                 imp.stack.set_visible_child(&*imp.main_page);
 
                 imp.recording_time_label
                     .set_label(&format::digital_clock(gst::ClockTime::ZERO));
+                imp.recording_size_label.set_label("");
             }
             RecordingState::Delayed { secs_left } => {
                 imp.delay_label.set_label(&secs_left.to_string());
@@ -494,6 +550,8 @@ impl Window {
                 imp.stack.set_visible_child(&*imp.delay_page);
             }
             RecordingState::Recording => {
+                self.hide_for_recording();
+
                 imp.pause_record_button
                     .set_icon_name("media-playback-pause-symbolic");
                 imp.recording_label.set_label(&gettext("Recording"));
@@ -510,12 +568,50 @@ impl Window {
                 imp.stack.set_visible_child(&*imp.recording_page);
             }
             RecordingState::Flushing { progress } => {
+                // Show the progress of creating the GIF.
+                self.unhide_after_recording();
+
                 imp.flushing_progress_icon
                     .set_progress(progress as f64 / 100.0);
+
+                let gif_progress = imp
+                    .recording
+                    .borrow()
+                    .as_ref()
+                    .and_then(|(recording, _)| recording.gif_progress());
+                if let Some((written, total, eta)) = gif_progress {
+                    imp.flushing_title_label.set_label(&gettext("Creating GIF…"));
+
+                    let mut detail = gettext_f(
+                        // Translators: Do NOT translate the contents between '{' and '}', this is a variable name.
+                        "{written} / {total} frames",
+                        &[
+                            ("written", &written.min(total).to_string()),
+                            ("total", &total.to_string()),
+                        ],
+                    );
+                    if let Some(eta) = eta {
+                        detail.push_str(" · ");
+                        detail.push_str(&gettext_f(
+                            // Translators: Do NOT translate the contents between '{' and '}', this is a variable name.
+                            "about {time} left",
+                            &[("time", &format::duration(gst::ClockTime::from_seconds(
+                                eta.as_secs().max(1),
+                            )))],
+                        ));
+                    }
+                    imp.flushing_detail_label.set_label(&detail);
+                    imp.flushing_detail_label.set_visible(true);
+                } else {
+                    imp.flushing_title_label.set_label(&gettext("Finishing…"));
+                    imp.flushing_detail_label.set_visible(false);
+                }
 
                 imp.stack.set_visible_child(&*imp.flushing_page);
             }
         }
+
+        Application::get().update_tray_state();
 
         self.action_set_enabled(
             "win.toggle-record",
@@ -537,6 +633,33 @@ impl Window {
         );
     }
 
+    /// Minimizes the window so it doesn't appear in the recording, and shows a
+    /// notification to stop the recording instead.
+    fn hide_for_recording(&self) {
+        let imp = self.imp();
+
+        if imp.is_hidden_for_recording.get()
+            || !Application::get().settings().hide_window_while_recording()
+        {
+            return;
+        }
+
+        imp.is_hidden_for_recording.set(true);
+        self.minimize();
+        Application::get().send_recording_notification();
+    }
+
+    fn unhide_after_recording(&self) {
+        let imp = self.imp();
+
+        if !imp.is_hidden_for_recording.replace(false) {
+            return;
+        }
+
+        Application::get().withdraw_notification("recording");
+        self.present();
+    }
+
     fn update_title_label(&self) {
         let imp = self.imp();
 
@@ -552,10 +675,14 @@ impl Window {
         let app = Application::get();
         let settings = app.settings();
 
-        let profile_text = settings
-            .profile()
-            .map_or_else(|| gettext("None"), |profile| profile.name().to_string());
-        let framerate_text = format::framerate(settings.framerate());
+        let profile = settings.profile();
+        let profile_text = profile.map_or_else(|| gettext("None"), |profile| profile.name().to_string());
+        let framerate = if profile.is_some_and(|profile| profile.uses_gifski()) {
+            gst::Fraction::from_integer(settings.gif_framerate() as i32)
+        } else {
+            settings.framerate()
+        };
+        let framerate_text = format::framerate(framerate);
 
         imp.title
             .set_subtitle(&format!("{} • {} FPS", profile_text, framerate_text));
@@ -612,6 +739,32 @@ impl Window {
                 obj.update_subtitle_label();
             }
         ));
+        settings.connect_gif_framerate_changed(clone!(
+            #[weak(rename_to = obj)]
+            self,
+            move |_| {
+                obj.update_subtitle_label();
+            }
+        ));
+
+        let output_kind_action = gio::SimpleAction::new_stateful(
+            "output-kind",
+            Some(glib::VariantTy::STRING),
+            &output_kind(settings).to_variant(),
+        );
+        output_kind_action.connect_change_state(|_, value| {
+            if let Some(kind) = value.and_then(|value| value.get::<String>()) {
+                set_output_kind(Application::get().settings(), &kind);
+            }
+        });
+        settings.connect_profile_changed(clone!(
+            #[weak]
+            output_kind_action,
+            move |settings| {
+                output_kind_action.set_state(&output_kind(settings).to_variant());
+            }
+        ));
+        self.add_action(&output_kind_action);
 
         settings.connect_screencast_restore_token_changed(clone!(
             #[weak(rename_to = obj)]
@@ -625,5 +778,50 @@ impl Window {
         self.add_action(&settings.create_record_microphone_action());
         self.add_action(&settings.create_show_pointer_action());
         self.add_action(&settings.create_capture_mode_action());
+    }
+}
+
+pub fn output_kind(settings: &Settings) -> &'static str {
+    if settings.profile().is_some_and(|profile| profile.uses_gifski()) {
+        "gif"
+    } else {
+        "video"
+    }
+}
+
+/// Switches between the GIF profile and the last used video profile.
+pub fn set_output_kind(settings: &Settings, kind: &str) {
+    let current = settings.profile();
+    let is_gif = current.is_some_and(|profile| profile.uses_gifski());
+
+    match kind {
+        "gif" if !is_gif => {
+            if let Some(current) = current {
+                settings.set_previous_video_profile_id(current.id());
+            }
+            let gif_profile = Profile::all().ok().and_then(|profiles| {
+                profiles
+                    .iter()
+                    .find(|profile| profile.uses_gifski() && profile.is_available())
+            });
+            settings.set_profile(gif_profile);
+        }
+        "video" if is_gif => {
+            let previous_id = settings.previous_video_profile_id();
+            let video_profile = Profile::from_id(&previous_id)
+                .ok()
+                .filter(|profile| profile.is_available() && !profile.uses_gifski())
+                .or_else(|| {
+                    Profile::all().ok().and_then(|profiles| {
+                        profiles.iter().find(|profile| {
+                            !profile.uses_gifski()
+                                && !profile.is_experimental()
+                                && profile.is_available()
+                        })
+                    })
+                });
+            settings.set_profile(video_profile);
+        }
+        _ => {}
     }
 }

@@ -22,9 +22,14 @@ futures-channel = "0.3.19"
 futures-util = { version = "0.3", default-features = false }
 gdk-wayland = { package = "gdk4-wayland", version = "0.11" }
 gdk-x11 = { package = "gdk4-x11", version = "0.11" }
+# `gifsicle` enables lossy LZW compression when quality is below 100.
+gifski = { version = "1.34", default-features = false, features = ["gifsicle"] }
+gif = "0.13"
+gif-dispose = "5"
 gettext-rs = { version = "0.7.0", features = ["gettext-system"] }
 gsettings-macro = "0.2"
 gst = { package = "gstreamer", version = "0.25", features = ["v1_22"] }
+gst-app = { package = "gstreamer-app", version = "0.25" }
 gst-plugin-gif = "0.15"
 gst-plugin-gtk4 = { version = "0.15", features = [
     "dmabuf",
@@ -33,8 +38,12 @@ gst-plugin-gtk4 = { version = "0.15", features = [
     "x11egl",
     "x11glx",
 ] }
+gst-video = { package = "gstreamer-video", version = "0.25" }
 gtk = { package = "gtk4", version = "0.11", features = ["gnome_50"] }
+imgref = "1.11"
+ksni = { version = "0.3", default-features = false, features = ["async-io"] }
 once_cell = "1.19.0"
+rgb = "0.8.50"
 serde_yaml = "0.9.31"
 serde = { version = "1.0.196", features = ["derive"] }
 tracing = "0.1.36"

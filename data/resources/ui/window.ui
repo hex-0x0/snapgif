@@ -5,7 +5,6 @@
   <template class="KoohaWindow" parent="AdwApplicationWindow">
     <property name="height-request">-1</property>
     <property name="width-request">-1</property>
-    <property name="resizable">False</property>
     <property name="default-width">220</property>
     <property name="default-height">230</property>
     <property name="focus-widget">start_record_button</property>
@@ -111,6 +110,30 @@
                     </child>
                     <child>
                       <object class="GtkBox">
+                        <property name="homogeneous">True</property>
+                        <style>
+                          <class name="linked"/>
+                        </style>
+                        <child>
+                          <object class="GtkToggleButton">
+                            <property name="label" translatable="yes">GIF</property>
+                            <property name="tooltip-text" translatable="yes">Record as GIF</property>
+                            <property name="action-name">win.output-kind</property>
+                            <property name="action-target">"gif"</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkToggleButton">
+                            <property name="label" translatable="yes">Video</property>
+                            <property name="tooltip-text" translatable="yes">Record as Video</property>
+                            <property name="action-name">win.output-kind</property>
+                            <property name="action-target">"video"</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox">
                         <child>
                           <object class="GtkButton" id="start_record_button">
                             <property name="hexpand">True</property>
@@ -166,6 +189,15 @@
                         <style>
                           <class name="large-time"/>
                           <class name="recording"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="recording_size_label">
+                        <property name="single-line-mode">True</property>
+                        <style>
+                          <class name="dim-label"/>
+                          <class name="numeric"/>
                         </style>
                       </object>
                     </child>
@@ -255,11 +287,22 @@
                     <property name="orientation">vertical</property>
                     <property name="spacing">18</property>
                     <child>
-                      <object class="GtkLabel">
+                      <object class="GtkLabel" id="flushing_title_label">
                         <property name="label" translatable="yes">Flushing…</property>
                         <property name="single-line-mode">True</property>
                         <style>
                           <class name="title-4"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="flushing_detail_label">
+                        <property name="visible">False</property>
+                        <property name="wrap">True</property>
+                        <property name="justify">center</property>
+                        <style>
+                          <class name="dim-label"/>
+                          <class name="numeric"/>
                         </style>
                       </object>
                     </child>

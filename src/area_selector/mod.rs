@@ -4,19 +4,25 @@ use adw::{prelude::*, subclass::prelude::*};
 use anyhow::{Context, Result};
 use futures_channel::oneshot::{self, Sender};
 use gst::prelude::*;
+use gst_video::prelude::*;
 use gtk::{
     gdk,
     glib::{self, clone},
     graphene::Rect,
 };
 
-use std::{cell::RefCell, os::unix::prelude::RawFd};
+use std::{
+    cell::RefCell,
+    os::unix::prelude::RawFd,
+    sync::atomic::{AtomicBool, Ordering},
+};
 
 pub use self::view_port::Selection;
 use self::view_port::ViewPort;
 use crate::{application::Application, cancelled::Cancelled, pipeline, screencast_portal::Stream};
 
 const PREVIEW_FRAMERATE: gst::Fraction = gst::Fraction::from_integer(60);
+const FIRST_FRAME_MESSAGE_NAME: &str = "kooha-area-selector-first-frame";
 const WINDOW_TO_MONITOR_SCALE_FACTOR: f64 = 0.4;
 
 // We can't get header bar height before the window is presented, so we assume "46" as the default.
@@ -79,7 +85,7 @@ mod imp {
         pub(super) pipeline: OnceCell<gst::Pipeline>,
         pub(super) stream_size: OnceCell<(i32, i32)>,
         pub(super) result_tx: RefCell<Option<Sender<Result<(), Cancelled>>>>,
-        pub(super) async_done_tx: RefCell<Option<Sender<Result<()>>>>,
+        pub(super) first_frame_tx: RefCell<Option<Sender<Result<gst::Sample>>>>,
         pub(super) bus_watch_guard: OnceCell<BusWatchGuard>,
     }
 
@@ -93,7 +99,7 @@ mod imp {
             klass.bind_template();
 
             klass.install_action("area-selector.cancel", None, move |obj, _, _| {
-                if let Some(tx) = obj.imp().async_done_tx.take() {
+                if let Some(tx) = obj.imp().first_frame_tx.take() {
                     let _ = tx.send(Err(Cancelled::new("area select loading").into()));
                 }
 
@@ -200,10 +206,13 @@ impl AreaSelector {
         // Setup window size
         let parent = parent.as_ref();
         let surface = parent.surface().context("Parent has no surface")?;
-        let monitor_geometry = RootExt::display(parent)
+        let monitor = RootExt::display(parent)
             .monitor_at_surface(&surface)
-            .context("No monitor found")?
-            .geometry();
+            .context("No monitor found")?;
+        let monitor_geometry = monitor.geometry();
+        // Cover the monitor so the still frame lines up with the screen, like a
+        // screenshot tool. The default size is used if fullscreen is refused.
+        this.fullscreen_on_monitor(&monitor);
         this.set_default_width(
             (monitor_geometry.width() as f64 * WINDOW_TO_MONITOR_SCALE_FACTOR) as i32,
         );
@@ -218,39 +227,51 @@ impl AreaSelector {
         imp.result_tx.replace(Some(result_tx));
 
         // Setup pipeline
+        //
+        // The preview is a single still frame captured before the selector is
+        // presented. A live preview would capture the selector window itself,
+        // producing an infinite mirror effect.
         let pipeline = gst::Pipeline::new();
         imp.pipeline.set(pipeline.clone()).unwrap();
 
         let videosrc_bin = pipeline::make_videosrc_bin(fd, streams, PREVIEW_FRAMERATE)?;
-        let gtksink = gst::ElementFactory::make("gtk4paintablesink").build()?;
+        let videoconvert = gst::ElementFactory::make("videoconvert").build()?;
+        let appsink = gst::ElementFactory::make("appsink")
+            .property(
+                "caps",
+                gst::Caps::builder("video/x-raw")
+                    .field("format", "BGRA")
+                    .build(),
+            )
+            .property("sync", false)
+            .property("max-buffers", 1u32)
+            .property("drop", true)
+            .build()?
+            .downcast::<gst_app::AppSink>()
+            .unwrap();
+        pipeline.add_many([videosrc_bin.upcast_ref(), &videoconvert, appsink.upcast_ref()])?;
+        gst::Element::link_many([videosrc_bin.upcast_ref(), &videoconvert, appsink.upcast_ref()])?;
 
-        let paintable = gtksink.property::<gdk::Paintable>("paintable");
-        paintable.set_property("use-scaling-filter", true);
-        imp.view_port.set_paintable(Some(paintable.clone()));
+        let has_posted_first_frame = AtomicBool::new(false);
+        appsink.set_callbacks(
+            gst_app::AppSinkCallbacks::builder()
+                .new_sample(move |appsink| {
+                    let sample = appsink.pull_sample().map_err(|_| gst::FlowError::Eos)?;
+                    if !has_posted_first_frame.swap(true, Ordering::Relaxed) {
+                        let structure = gst::Structure::builder(FIRST_FRAME_MESSAGE_NAME)
+                            .field("sample", sample)
+                            .build();
+                        let _ = appsink.post_message(gst::message::Application::new(structure));
+                    }
+                    Ok(gst::FlowSuccess::Ok)
+                })
+                .build(),
+        );
 
-        if paintable
-            .property::<Option<gdk::GLContext>>("gl-context")
-            .is_some()
-        {
-            tracing::debug!("Using gl pipeline");
+        let (first_frame_tx, first_frame_rx) = oneshot::channel();
+        imp.first_frame_tx.replace(Some(first_frame_tx));
 
-            let glsinkbin = gst::ElementFactory::make("glsinkbin")
-                .property("sink", &gtksink)
-                .build()?;
-            pipeline.add_many([videosrc_bin.upcast_ref(), &glsinkbin])?;
-            videosrc_bin.link(&glsinkbin)?;
-        } else {
-            tracing::debug!("Falling back to non-gl pipeline");
-
-            let videoconvert = gst::ElementFactory::make("videoconvert").build()?;
-            pipeline.add_many([videosrc_bin.upcast_ref(), &videoconvert, &gtksink])?;
-            gst::Element::link_many([videosrc_bin.upcast_ref(), &videoconvert, &gtksink])?;
-        }
-
-        let (async_done_tx, async_done_rx) = oneshot::channel();
-        imp.async_done_tx.replace(Some(async_done_tx));
-
-        // Setup bus to receive async done message
+        // Setup bus to receive the first frame
         let bus_watch_guard = pipeline
             .bus()
             .unwrap()
@@ -263,18 +284,9 @@ impl AreaSelector {
             .unwrap();
         imp.bus_watch_guard.set(bus_watch_guard).unwrap();
 
-        let state_change = pipeline.set_state(gst::State::Playing)?;
+        pipeline.set_state(gst::State::Playing)?;
 
-        if state_change != gst::StateChangeSuccess::Async
-            && let Some(async_done_tx) = imp.async_done_tx.take()
-        {
-            let _ = async_done_tx.send(Ok(()));
-        }
-
-        this.present();
-
-        // Wait for pipeline to be on playing state
-        async_done_rx.await.unwrap()?;
+        let sample = first_frame_rx.await.unwrap()?;
 
         // This is enabled by setting `GST_DEBUG_DUMP_DOT_DIR` to a directory (e.g. `GST_DEBUG_DUMP_DOT_DIR=.`).
         pipeline.debug_to_dot_file_with_ts(
@@ -282,19 +294,18 @@ impl AreaSelector {
             "kooha-area-selector-pipeline",
         );
 
-        // Get stream size
-        let caps = videosrc_bin
-            .static_pad("src")
-            .context("Videosrc bin has no src pad")?
-            .current_caps()
-            .context("Videosrc bin src pad has no currentcaps")?;
-        let caps_struct = caps
-            .structure(0)
-            .context("Videosrc bin src pad caps has no structure")?;
-        let stream_width = caps_struct.get::<i32>("width")?;
-        let stream_height = caps_struct.get::<i32>("height")?;
+        // The stream is no longer needed once we have the still frame.
+        if let Err(err) = pipeline.set_state(gst::State::Null) {
+            tracing::warn!("Failed to set pipeline to Null: {}", err);
+        }
+
+        let texture = texture_from_sample(&sample).context("Failed to capture preview frame")?;
+        let (stream_width, stream_height) = (texture.width(), texture.height());
+        imp.view_port.set_paintable(Some(texture.upcast::<gdk::Paintable>()));
         imp.stream_size.set((stream_width, stream_height)).unwrap();
         this.update_selection_ui();
+
+        this.present();
 
         let (paintable_rect_set_tx, paintable_rect_set_rx) = oneshot::channel();
         let paintable_rect_set_tx = RefCell::new(Some(paintable_rect_set_tx));
@@ -389,9 +400,19 @@ impl AreaSelector {
         let imp = self.imp();
 
         match message.view() {
-            MessageView::AsyncDone(_) => {
-                if let Some(async_done_tx) = imp.async_done_tx.take() {
-                    let _ = async_done_tx.send(Ok(()));
+            MessageView::Application(app)
+                if app
+                    .structure()
+                    .is_some_and(|s| s.has_name(FIRST_FRAME_MESSAGE_NAME)) =>
+            {
+                let sample = app
+                    .structure()
+                    .unwrap()
+                    .get::<gst::Sample>("sample")
+                    .context("First frame message has no sample");
+
+                if let Some(first_frame_tx) = imp.first_frame_tx.take() {
+                    let _ = first_frame_tx.send(sample);
                 }
 
                 glib::ControlFlow::Continue
@@ -432,8 +453,8 @@ impl AreaSelector {
             MessageView::Error(e) => {
                 tracing::error!("Received error message on bus: {:?}", e);
 
-                if let Some(async_done_tx) = imp.async_done_tx.take() {
-                    let _ = async_done_tx.send(Err(e.error().into()));
+                if let Some(first_frame_tx) = imp.first_frame_tx.take() {
+                    let _ = first_frame_tx.send(Err(e.error().into()));
                 }
 
                 glib::ControlFlow::Break
@@ -504,4 +525,23 @@ mod tests {
         let converted = original.to_variant().get::<SelectionContext>().unwrap();
         assert_eq!(original, converted);
     }
+}
+
+/// Copies the frame in `sample` (BGRA) into a texture.
+fn texture_from_sample(sample: &gst::Sample) -> Result<gdk::Texture> {
+    let buffer = sample.buffer().context("Sample has no buffer")?;
+    let caps = sample.caps().context("Sample has no caps")?;
+    let info = gst_video::VideoInfo::from_caps(caps)?;
+    let frame = gst_video::VideoFrameRef::from_buffer_ref_readable(buffer, &info)?;
+
+    let bytes = glib::Bytes::from(frame.plane_data(0)?);
+    let texture = gdk::MemoryTexture::new(
+        frame.width() as i32,
+        frame.height() as i32,
+        gdk::MemoryFormat::B8g8r8a8,
+        &bytes,
+        frame.plane_stride()[0] as usize,
+    );
+
+    Ok(texture.upcast())
 }

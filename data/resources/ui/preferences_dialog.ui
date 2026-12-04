@@ -43,6 +43,51 @@
                 </child>
               </object>
             </child>
+            <child>
+              <object class="AdwSpinRow" id="auto_stop_row">
+                <property name="title" translatable="yes">Stop Automatically (Seconds)</property>
+                <property name="subtitle" translatable="yes">Stop recording after this long; 0 to never stop</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">0</property>
+                    <property name="upper">3600</property>
+                    <property name="step-increment">1</property>
+                    <property name="page-increment">10</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="hide_window_row">
+                <property name="title" translatable="yes">Hide Window While Recording</property>
+                <property name="subtitle" translatable="yes">Stop the recording from the notification</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="tray_icon_row">
+                <property name="title" translatable="yes">Show in Top Bar</property>
+                <property name="subtitle" translatable="yes">Requires a system tray, such as the AppIndicator extension on GNOME</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="shortcut_row">
+                <property name="title" translatable="yes">Keyboard Shortcut</property>
+                <property name="subtitle-selectable">True</property>
+                <style>
+                  <class name="property"/>
+                </style>
+                <child type="suffix">
+                  <object class="GtkButton" id="shortcut_copy_button">
+                    <property name="valign">center</property>
+                    <property name="icon-name">edit-copy-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Copy Command</property>
+                    <style>
+                      <class name="flat"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
           </object>
         </child>
         <child>
@@ -56,6 +101,59 @@
             <child>
               <object class="AdwComboRow" id="framerate_row">
                 <property name="title" translatable="yes">Frame Rate</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="gif_group">
+            <property name="title" translatable="yes">GIF</property>
+            <child>
+              <object class="AdwSpinRow" id="gif_framerate_row">
+                <property name="title" translatable="yes">Frame Rate</property>
+                <property name="subtitle" translatable="yes">Lower frame rates make much smaller files</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">1</property>
+                    <property name="upper">50</property>
+                    <property name="step-increment">1</property>
+                    <property name="page-increment">5</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="review_gif_row">
+                <property name="title" translatable="yes">Review Before Saving</property>
+                <property name="subtitle" translatable="yes">Preview and trim the GIF after recording</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="gif_quality_row">
+                <property name="title" translatable="yes">Quality</property>
+                <property name="subtitle" translatable="yes">Lower values make smaller files</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">1</property>
+                    <property name="upper">100</property>
+                    <property name="step-increment">1</property>
+                    <property name="page-increment">10</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="gif_max_width_row">
+                <property name="title" translatable="yes">Maximum Width</property>
+                <property name="subtitle" translatable="yes">Larger recordings are scaled down; 0 for no limit</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">0</property>
+                    <property name="upper">7680</property>
+                    <property name="step-increment">10</property>
+                    <property name="page-increment">100</property>
+                  </object>
+                </property>
               </object>
             </child>
           </object>

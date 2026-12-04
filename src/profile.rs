@@ -32,6 +32,9 @@ struct ProfileData {
     audioenc_bin_str: Option<String>,
     #[serde(rename = "muxer")]
     muxer_bin_str: Option<String>,
+    /// Whether the video is encoded by gifski instead of a `GStreamer` encoder.
+    #[serde(default)]
+    gifski: bool,
 }
 
 mod imp {
@@ -120,6 +123,10 @@ impl Profile {
         )
     }
 
+    pub fn uses_gifski(&self) -> bool {
+        self.data().gifski
+    }
+
     pub fn is_experimental(&self) -> bool {
         self.data().is_experimental
     }
@@ -154,17 +161,20 @@ impl Profile {
         sink: &gst::Element,
     ) -> Result<()> {
         let videoenc_bin = parse_bin("kooha-videoenc-bin", &self.data().videoenc_bin_str)?;
-        debug_assert!(videoenc_bin.iterate_elements().into_iter().any(|element| {
-            let factory = element.unwrap().factory().unwrap();
-            factory.has_type(gst::ElementFactoryType::VIDEO_ENCODER)
-        }));
+        debug_assert!(
+            self.uses_gifski()
+                || videoenc_bin.iterate_elements().into_iter().any(|element| {
+                    let factory = element.unwrap().factory().unwrap();
+                    factory.has_type(gst::ElementFactoryType::VIDEO_ENCODER)
+                })
+        );
 
         pipeline.add(&videoenc_bin)?;
         video_src.link(&videoenc_bin)?;
 
         match (&self.data().audioenc_bin_str, &self.data().muxer_bin_str) {
             (None, None) => {
-                // Special case for gifenc
+                // Special case for GIF: videoenc links directly to the gifski sink
 
                 if audio_srcs.is_some() {
                     tracing::error!("Audio srcs ignored: Profile does not support audio");

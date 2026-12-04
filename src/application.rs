@@ -1,7 +1,7 @@
 use adw::{prelude::*, subclass::prelude::*};
 use gettextrs::gettext;
 use gtk::{
-    gio,
+    gdk, gio,
     glib::{self, clone},
 };
 
@@ -11,17 +11,20 @@ use crate::{
     format,
     preferences_dialog::PreferencesDialog,
     settings::Settings,
-    window::Window,
+    tray::{Tray, TrayCommand, TrayState},
+    window::{self, Window},
 };
 
 mod imp {
-    use std::cell::OnceCell;
+    use std::cell::{Cell, OnceCell, RefCell};
 
     use super::*;
 
     #[derive(Debug, Default)]
     pub struct Application {
         pub(super) settings: OnceCell<Settings>,
+        pub(super) tray: RefCell<Option<(Tray, gio::ApplicationHoldGuard)>>,
+        pub(super) is_tray_spawning: Cell<bool>,
     }
 
     #[glib::object_subclass]
@@ -57,6 +60,15 @@ mod imp {
 
             obj.setup_gactions();
             obj.setup_accels();
+            obj.setup_tray();
+        }
+
+        fn shutdown(&self) {
+            if let Some((tray, _hold_guard)) = self.tray.take() {
+                tray.shutdown();
+            }
+
+            self.parent_shutdown();
         }
     }
 
@@ -141,12 +153,157 @@ impl Application {
             Some(&recording_file.uri().to_variant()),
         );
         notification.add_button_with_target_value(
+            &gettext("Copy"),
+            "app.copy-to-clipboard",
+            Some(&recording_file.uri().to_variant()),
+        );
+        notification.add_button_with_target_value(
             &gettext("Show in Files"),
             "app.show-in-files",
             Some(&recording_file.uri().to_variant()),
         );
 
         self.send_notification(Some("record-success"), &notification);
+    }
+
+    /// Notification shown while the window is hidden during a recording.
+    pub fn send_recording_notification(&self) {
+        let notification = gio::Notification::new(&gettext("Recording"));
+        notification.set_body(Some(&gettext("Kooha is recording your screen")));
+        notification.set_default_action("app.show-window");
+        notification.add_button(&gettext("Stop"), "app.stop-recording");
+
+        self.send_notification(Some("recording"), &notification);
+    }
+
+    /// Starts or stops a recording. Used by the notification, the tray icon and
+    /// keyboard shortcuts set up via `gapplication action`.
+    pub fn toggle_record(&self) {
+        let window = self.window();
+        if !window.is_visible() {
+            window.present();
+        }
+        if let Err(err) = WidgetExt::activate_action(&window, "win.toggle-record", None) {
+            tracing::warn!("Failed to toggle record: {:?}", err);
+        }
+    }
+
+    /// Copies the file at `uri` to the clipboard, so it can be pasted in other apps.
+    pub fn copy_to_clipboard(&self, uri: &str) {
+        let window = self.window();
+        // A Wayland client needs focus to set the clipboard.
+        window.present();
+
+        let file_list = gdk::FileList::from_array(&[gio::File::for_uri(uri)]);
+        let provider = gdk::ContentProvider::for_value(&file_list.to_value());
+        if let Err(err) = window.clipboard().set_content(Some(&provider)) {
+            tracing::warn!("Failed to copy `{}` to clipboard: {:?}", uri, err);
+        }
+    }
+
+    fn tray_state(&self) -> TrayState {
+        let is_recording = self
+            .active_window()
+            .and_then(|window| window.downcast::<Window>().ok())
+            .is_some_and(|window| window.is_recording());
+        let is_gif = self
+            .settings()
+            .profile()
+            .is_some_and(|profile| profile.uses_gifski());
+        TrayState {
+            is_recording,
+            is_gif,
+        }
+    }
+
+    /// Updates the tray menu and icon to the current recording state.
+    pub fn update_tray_state(&self) {
+        if let Some((tray, _)) = self.imp().tray.borrow().as_ref() {
+            tray.set_state(self.tray_state());
+        }
+    }
+
+    fn setup_tray(&self) {
+        let settings = self.settings();
+        settings.connect_show_tray_icon_changed(clone!(
+            #[weak(rename_to = obj)]
+            self,
+            move |_| {
+                obj.update_tray_visibility();
+            }
+        ));
+        settings.connect_profile_changed(clone!(
+            #[weak(rename_to = obj)]
+            self,
+            move |_| {
+                obj.update_tray_state();
+            }
+        ));
+        self.update_tray_visibility();
+    }
+
+    fn update_tray_visibility(&self) {
+        let imp = self.imp();
+
+        if !self.settings().show_tray_icon() {
+            if let Some((tray, _hold_guard)) = imp.tray.take() {
+                tray.shutdown();
+            }
+            return;
+        }
+
+        if imp.tray.borrow().is_some() || imp.is_tray_spawning.get() {
+            return;
+        }
+
+        imp.is_tray_spawning.set(true);
+        glib::spawn_future_local(clone!(
+            #[weak(rename_to = obj)]
+            self,
+            async move {
+                let res = Tray::spawn(
+                    obj.tray_state(),
+                    clone!(
+                        #[weak]
+                        obj,
+                        move |command| obj.handle_tray_command(command)
+                    ),
+                )
+                .await;
+                obj.imp().is_tray_spawning.set(false);
+
+                match res {
+                    Ok(tray) => {
+                        if obj.settings().show_tray_icon() {
+                            // Keep running in the tray when the window is closed.
+                            let hold_guard = obj.hold();
+                            obj.imp().tray.replace(Some((tray, hold_guard)));
+                            obj.update_tray_state();
+                        } else {
+                            tray.shutdown();
+                        }
+                    }
+                    Err(err) => {
+                        tracing::warn!("Failed to show tray icon: {:?}", err);
+                    }
+                }
+            }
+        ));
+    }
+
+    fn handle_tray_command(&self, command: TrayCommand) {
+        match command {
+            TrayCommand::ToggleRecord => self.toggle_record(),
+            TrayCommand::ShowWindow => self.window().present(),
+            TrayCommand::SetOutputKind(kind) => window::set_output_kind(self.settings(), kind),
+            TrayCommand::ShowPreferences => {
+                let window = self.window();
+                window.present();
+                let dialog = PreferencesDialog::new(self.settings());
+                dialog.present(Some(&window));
+            }
+            TrayCommand::Quit => self.quit(),
+        }
     }
 
     pub fn run(&self) -> glib::ExitCode {
@@ -218,6 +375,30 @@ impl Application {
                 ));
             })
             .build();
+        let copy_to_clipboard_action = gio::ActionEntry::builder("copy-to-clipboard")
+            .parameter_type(Some(&String::static_variant_type()))
+            .activate(|obj: &Self, _, param| {
+                let uri = param.unwrap().get::<String>().unwrap();
+                obj.copy_to_clipboard(&uri);
+            })
+            .build();
+        let show_window_action = gio::ActionEntry::builder("show-window")
+            .activate(|obj: &Self, _, _| {
+                obj.window().present();
+            })
+            .build();
+        let toggle_record_action = gio::ActionEntry::builder("toggle-record")
+            .activate(|obj: &Self, _, _| {
+                obj.toggle_record();
+            })
+            .build();
+        let stop_recording_action = gio::ActionEntry::builder("stop-recording")
+            .activate(|obj: &Self, _, _| {
+                if obj.window().is_recording() {
+                    obj.toggle_record();
+                }
+            })
+            .build();
         let quit_action = gio::ActionEntry::builder("quit")
             .activate(|obj: &Self, _, _| {
                 obj.quit();
@@ -237,6 +418,10 @@ impl Application {
         self.add_action_entries([
             launch_uri_action,
             show_in_files_action,
+            copy_to_clipboard_action,
+            show_window_action,
+            toggle_record_action,
+            stop_recording_action,
             quit_action,
             show_preferences_action,
             show_about_action,

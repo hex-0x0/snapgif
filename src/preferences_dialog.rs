@@ -50,6 +50,26 @@ mod imp {
         pub(super) profile_row: TemplateChild<adw::ComboRow>,
         #[template_child]
         pub(super) framerate_row: TemplateChild<adw::ComboRow>,
+        #[template_child]
+        pub(super) auto_stop_row: TemplateChild<adw::SpinRow>,
+        #[template_child]
+        pub(super) hide_window_row: TemplateChild<adw::SwitchRow>,
+        #[template_child]
+        pub(super) tray_icon_row: TemplateChild<adw::SwitchRow>,
+        #[template_child]
+        pub(super) shortcut_row: TemplateChild<adw::ActionRow>,
+        #[template_child]
+        pub(super) shortcut_copy_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub(super) gif_group: TemplateChild<adw::PreferencesGroup>,
+        #[template_child]
+        pub(super) gif_framerate_row: TemplateChild<adw::SpinRow>,
+        #[template_child]
+        pub(super) review_gif_row: TemplateChild<adw::SwitchRow>,
+        #[template_child]
+        pub(super) gif_quality_row: TemplateChild<adw::SpinRow>,
+        #[template_child]
+        pub(super) gif_max_width_row: TemplateChild<adw::SpinRow>,
     }
 
     #[glib::object_subclass]
@@ -98,6 +118,35 @@ mod imp {
             settings
                 .bind_record_delay(&self.delay_row.get(), "value")
                 .build();
+            settings
+                .bind_gif_quality(&self.gif_quality_row.get(), "value")
+                .build();
+            settings
+                .bind_gif_max_width(&self.gif_max_width_row.get(), "value")
+                .build();
+            settings
+                .bind_gif_framerate(&self.gif_framerate_row.get(), "value")
+                .build();
+            settings
+                .bind_review_gif_before_saving(&self.review_gif_row.get(), "active")
+                .build();
+            settings
+                .bind_auto_stop_seconds(&self.auto_stop_row.get(), "value")
+                .build();
+            settings
+                .bind_hide_window_while_recording(&self.hide_window_row.get(), "active")
+                .build();
+            settings
+                .bind_show_tray_icon(&self.tray_icon_row.get(), "active")
+                .build();
+
+            let shortcut_command = toggle_record_command();
+            self.shortcut_row.set_subtitle(&shortcut_command);
+            self.shortcut_copy_button.connect_clicked(move |button| {
+                button.clipboard().set_text(&shortcut_command);
+                button.set_icon_name("checkmark-symbolic");
+                button.set_tooltip_text(Some(&gettext("Copied to clipboard")));
+            });
             settings.connect_saving_location_changed(clone!(
                 #[weak]
                 obj,
@@ -110,6 +159,7 @@ mod imp {
                 obj,
                 move |_| {
                     obj.update_profile_row_selected();
+                    obj.update_gif_group_visibility();
                 }
             ));
             settings.connect_framerate_changed(clone!(
@@ -123,6 +173,7 @@ mod imp {
             obj.update_file_chooser_label();
             obj.update_profile_row_selected();
             obj.update_framerate_row_selected();
+            obj.update_gif_group_visibility();
 
             // Load last active value first in `update_*_row` before connecting to
             // the signal to avoid unnecessary updates.
@@ -204,6 +255,17 @@ impl PreferencesDialog {
                 active_profile.as_ref().map(|p| p.id())
             );
         }
+    }
+
+    fn update_gif_group_visibility(&self) {
+        let is_gif = self
+            .settings()
+            .profile()
+            .is_some_and(|profile| profile.uses_gifski());
+        let imp = self.imp();
+        imp.gif_group.set_visible(is_gif);
+        // GIFs use their own frame rate in the GIF group.
+        imp.framerate_row.set_visible(!is_gif);
     }
 
     fn update_framerate_row_selected(&self) {
@@ -490,5 +552,16 @@ mod tests {
         for framerate in BUILTIN_FRAMERATES {
             assert_simplified_framerate(*framerate);
         }
+    }
+}
+
+/// Command that starts or stops a recording, to bind to a keyboard shortcut in
+/// the system settings.
+fn toggle_record_command() -> String {
+    let app_id = crate::config::APP_ID;
+    if Path::new("/.flatpak-info").exists() {
+        format!("flatpak run --command=gapplication {app_id} action {app_id} toggle-record")
+    } else {
+        format!("gapplication action {app_id} toggle-record")
     }
 }

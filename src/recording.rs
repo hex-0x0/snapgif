@@ -6,7 +6,7 @@ use std::{
     os::fd::{IntoRawFd, OwnedFd},
     path::{Path, PathBuf},
     rc::Rc,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use anyhow::{Context, Error, Result, ensure};
@@ -22,6 +22,7 @@ use crate::{
     area_selector::AreaSelector,
     cancelled::Cancelled,
     experimental::Feature,
+    gif_encoder::GifEncoder,
     help::ContextWithHelp,
     i18n::gettext_f,
     pipeline::PipelineBuilder,
@@ -91,6 +92,10 @@ mod imp {
         pub(super) duration_source_id: RefCell<Option<glib::SourceId>>,
         pub(super) pipeline: OnceCell<gst::Pipeline>,
         pub(super) bus_watch_guard: RefCell<Option<BusWatchGuard>>,
+        pub(super) gif_encoder: RefCell<Option<Rc<GifEncoder>>>,
+        pub(super) auto_stop_after: Cell<Option<gst::ClockTime>>,
+        /// When flushing started and how many GIF frames were written by then.
+        pub(super) flushing_started: Cell<Option<(Instant, usize)>>,
     }
 
     #[glib::object_subclass]
@@ -110,6 +115,10 @@ mod imp {
                 && let Err(err) = pipeline.set_state(gst::State::Null)
             {
                 tracing::warn!("Failed to stop pipeline on dispose: {:?}", err);
+            }
+
+            if let Some(gif_encoder) = self.gif_encoder.take() {
+                gif_encoder.cancel();
             }
 
             self.obj().close_session();
@@ -201,9 +210,20 @@ impl Recording {
 
         let raw_fd = fd.into_raw_fd();
 
+        let framerate = if profile.uses_gifski() {
+            gst::Fraction::from_integer(settings.gif_framerate() as i32)
+        } else {
+            settings.framerate()
+        };
+
+        let auto_stop_seconds = settings.auto_stop_seconds();
+        imp.auto_stop_after.set(
+            (auto_stop_seconds > 0).then(|| gst::ClockTime::from_seconds(auto_stop_seconds as u64)),
+        );
+
         let mut pipeline_builder = PipelineBuilder::new(
             file_path,
-            settings.framerate(),
+            framerate,
             profile.clone(),
             raw_fd,
             streams.clone(),
@@ -218,6 +238,16 @@ impl Recording {
         if profile.supports_audio() {
             pipeline_builder.record_desktop_audio(settings.record_desktop_audio());
             pipeline_builder.record_microphone(settings.record_microphone());
+        }
+
+        if profile.uses_gifski() {
+            let gif_encoder = GifEncoder::new(
+                &self.file().path().unwrap(),
+                settings.gif_quality(),
+                settings.gif_max_width(),
+            )?;
+            pipeline_builder.sink(gif_encoder.make_sink()?);
+            imp.gif_encoder.replace(Some(Rc::new(gif_encoder)));
         }
 
         // Build pipeline
@@ -267,6 +297,15 @@ impl Recording {
                 }
             ),
         )));
+
+        if let Some(gif_encoder) = imp.gif_encoder.borrow().as_ref() {
+            gif_encoder.start().with_context(|| {
+                ContextWithHelp::new(
+                    gettext("Failed to start recording"),
+                    gettext("Make sure that the saving location exists and is accessible."),
+                )
+            })?;
+        }
 
         pipeline
             .set_state(gst::State::Playing)
@@ -325,6 +364,14 @@ impl Recording {
 
         let pipeline = self.pipeline();
 
+        let frames_written = imp
+            .gif_encoder
+            .borrow()
+            .as_ref()
+            .map_or(0, |gif_encoder| gif_encoder.frames().0);
+        imp.flushing_started
+            .set(Some((Instant::now(), frames_written)));
+
         self.set_state(RecordingState::Flushing { progress: 0 });
         imp.estimated_final_duration
             .set(pipeline.current_running_time());
@@ -343,6 +390,10 @@ impl Recording {
 
         if let Some(timer) = imp.timer.take() {
             timer.cancel();
+        }
+
+        if let Some(gif_encoder) = imp.gif_encoder.take() {
+            gif_encoder.cancel();
         }
 
         if let Some(pipeline) = imp.pipeline.get()
@@ -442,6 +493,48 @@ impl Recording {
 
         imp.duration.set(clock_time);
         self.notify_duration();
+
+        if let Some(auto_stop_after) = imp.auto_stop_after.get()
+            && clock_time >= auto_stop_after
+            && matches!(self.state(), RecordingState::Recording)
+        {
+            tracing::debug!("Auto-stopping recording after {}", auto_stop_after);
+            self.stop();
+        }
+    }
+
+    /// Whether the recording is encoded as a GIF.
+    pub fn is_gif(&self) -> bool {
+        self.imp().gif_encoder.borrow().is_some()
+    }
+
+    /// Size of the output file so far, in bytes.
+    pub fn file_size(&self) -> Option<u64> {
+        let path = self.imp().file.get()?.path()?;
+        std::fs::metadata(path).ok().map(|metadata| metadata.len())
+    }
+
+    /// GIF frames `(written, total)` and the estimated time left while
+    /// creating the GIF after recording stopped.
+    pub fn gif_progress(&self) -> Option<(usize, usize, Option<Duration>)> {
+        let imp = self.imp();
+
+        let (written, total) = imp.gif_encoder.borrow().as_ref()?.frames();
+
+        let eta = imp
+            .flushing_started
+            .get()
+            .and_then(|(started, written_at_start)| {
+                let elapsed = started.elapsed().as_secs_f64();
+                let done = written.saturating_sub(written_at_start) as f64;
+                if elapsed < 0.5 || done < 1.0 {
+                    return None;
+                }
+                let remaining = total.saturating_sub(written) as f64;
+                Some(Duration::from_secs_f64(remaining * elapsed / done))
+            });
+
+        Some((written, total, eta))
     }
 
     fn update_flushing_progress(&self) {
@@ -454,21 +547,77 @@ impl Recording {
             return;
         };
 
-        let progress = imp
-            .estimated_final_duration
-            .get()
-            .map_or(0, |estimated_final_duration| {
-                let progress_percent = self.duration().nseconds() as f64
-                    / estimated_final_duration.nseconds() as f64
-                    * 100.0;
-                (progress_percent.round() as u8).clamp(0, 100)
-            });
+        let gif_progress = imp
+            .gif_encoder
+            .borrow()
+            .as_ref()
+            .map(|gif_encoder| gif_encoder.progress().unwrap_or(0));
+        let progress = gif_progress.unwrap_or_else(|| {
+            imp.estimated_final_duration
+                .get()
+                .map_or(0, |estimated_final_duration| {
+                    let progress_percent = self.duration().nseconds() as f64
+                        / estimated_final_duration.nseconds() as f64
+                        * 100.0;
+                    (progress_percent.round() as u8).clamp(0, 100)
+                })
+        });
 
         if prev_progress == progress {
             return;
         }
 
         self.set_state(RecordingState::Flushing { progress });
+    }
+
+    /// Waits for gifski to write the remaining frames, then finishes the recording.
+    fn finish_gif(&self, gif_encoder: Rc<GifEncoder>, duration: gst::ClockTime) {
+        let imp = self.imp();
+
+        // The pipeline is stopped, so only the encoding progress is updated.
+        imp.duration_source_id
+            .replace(Some(glib::timeout_add_local(
+                DURATION_UPDATE_INTERVAL,
+                clone!(
+                    #[weak(rename_to = obj)]
+                    self,
+                    #[upgrade_or]
+                    glib::ControlFlow::Break,
+                    move || {
+                        obj.update_flushing_progress();
+                        glib::ControlFlow::Continue
+                    }
+                ),
+            )));
+
+        glib::spawn_future_local(clone!(
+            #[weak(rename_to = obj)]
+            self,
+            async move {
+                let res = gif_encoder.wait().await;
+
+                // Cancelled while encoding; `cancel` already finished the recording.
+                if obj.imp().gif_encoder.take().is_none() {
+                    return;
+                }
+
+                if let Some(source_id) = obj.imp().duration_source_id.take() {
+                    source_id.remove();
+                }
+
+                match res {
+                    Ok(()) => {
+                        obj.set_state(RecordingState::Flushing { progress: 100 });
+                        obj.set_finished(Ok((obj.file().clone(), duration)));
+                    }
+                    Err(err) => {
+                        obj.set_finished(Err(
+                            err.context(gettext("An error occurred while recording"))
+                        ));
+                    }
+                }
+            }
+        ));
     }
 
     fn handle_bus_message(&self, message: &gst::Message) -> glib::ControlFlow {
@@ -482,6 +631,10 @@ impl Recording {
 
                 if let Err(err) = self.pipeline().set_state(gst::State::Null) {
                     tracing::warn!("Failed to stop pipeline on error: {:?}", err);
+                }
+
+                if let Some(gif_encoder) = imp.gif_encoder.take() {
+                    gif_encoder.cancel();
                 }
 
                 self.close_session();
@@ -522,8 +675,6 @@ impl Recording {
                     self.state()
                 );
 
-                self.set_state(RecordingState::Flushing { progress: 100 });
-
                 self.update_duration();
                 let duration = self.duration();
 
@@ -537,6 +688,13 @@ impl Recording {
                     source_id.remove();
                 }
 
+                let gif_encoder = imp.gif_encoder.borrow().clone();
+                if let Some(gif_encoder) = gif_encoder {
+                    self.finish_gif(gif_encoder, duration);
+                    return glib::ControlFlow::Break;
+                }
+
+                self.set_state(RecordingState::Flushing { progress: 100 });
                 self.set_finished(Ok((self.file().clone(), duration)));
 
                 glib::ControlFlow::Break

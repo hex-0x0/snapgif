@@ -4,6 +4,7 @@
 use gtk::{
     gdk,
     glib::{self, clone},
+    pango,
     graphene::{Point, Rect},
     gsk::{self, RoundedRect},
     prelude::*,
@@ -33,6 +34,11 @@ const SELECTION_LINE_COLOR: gdk::RGBA = gdk::RGBA::WHITE.with_alpha(0.6);
 const SELECTION_HANDLE_COLOR: gdk::RGBA = gdk::RGBA::WHITE;
 const SELECTION_HANDLE_SHADOW_COLOR: gdk::RGBA = gdk::RGBA::BLACK.with_alpha(0.2);
 const SELECTION_HANDLE_RADIUS: f32 = 12.0;
+
+const SIZE_LABEL_COLOR: gdk::RGBA = gdk::RGBA::WHITE;
+const SIZE_LABEL_BG_COLOR: gdk::RGBA = gdk::RGBA::BLACK.with_alpha(0.7);
+const SIZE_LABEL_PADDING: f32 = 6.0;
+const SIZE_LABEL_MARGIN: f32 = 8.0;
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 enum CursorType {
@@ -351,11 +357,64 @@ mod imp {
                     snapshot.append_color(&SELECTION_HANDLE_COLOR, &handle);
                     snapshot.pop();
                 }
+
+                self.snapshot_size_label(snapshot, &selection_rect);
             }
         }
     }
 
     impl ViewPort {
+        /// Draws the selection size in stream pixels below the selection, or
+        /// inside it if there is no room below.
+        fn snapshot_size_label(&self, snapshot: &gtk::Snapshot, selection_rect: &Rect) {
+            let obj = self.obj();
+
+            let (Some(paintable), Some(paintable_rect)) = (obj.paintable(), obj.paintable_rect())
+            else {
+                return;
+            };
+            if paintable_rect.width() <= 0.0 || paintable_rect.height() <= 0.0 {
+                return;
+            }
+
+            let scale_x = paintable.intrinsic_width() as f32 / paintable_rect.width();
+            let scale_y = paintable.intrinsic_height() as f32 / paintable_rect.height();
+            let text = format!(
+                "{} × {}",
+                (selection_rect.width() * scale_x).round() as i32,
+                (selection_rect.height() * scale_y).round() as i32
+            );
+
+            let layout = obj.create_pango_layout(Some(&text));
+            layout.set_alignment(pango::Alignment::Center);
+            let (text_width, text_height) = layout.pixel_size();
+            let label_width = text_width as f32 + SIZE_LABEL_PADDING * 2.0;
+            let label_height = text_height as f32 + SIZE_LABEL_PADDING * 2.0;
+
+            let x = (selection_rect.x() + (selection_rect.width() - label_width) / 2.0)
+                .clamp(0.0, (obj.width() as f32 - label_width).max(0.0));
+            let below_y = selection_rect.y() + selection_rect.height() + SIZE_LABEL_MARGIN;
+            let y = if below_y + label_height <= obj.height() as f32 {
+                below_y
+            } else {
+                (selection_rect.y() + selection_rect.height() - label_height - SIZE_LABEL_MARGIN)
+                    .max(0.0)
+            };
+
+            let bounds = RoundedRect::from_rect(
+                Rect::new(x, y, label_width, label_height),
+                label_height / 2.0,
+            );
+            snapshot.push_rounded_clip(&bounds);
+            snapshot.append_color(&SIZE_LABEL_BG_COLOR, bounds.bounds());
+            snapshot.pop();
+
+            snapshot.save();
+            snapshot.translate(&Point::new(x + SIZE_LABEL_PADDING, y + SIZE_LABEL_PADDING));
+            snapshot.append_layout(&layout, &SIZE_LABEL_COLOR);
+            snapshot.restore();
+        }
+
         fn set_paintable(&self, paintable: Option<gdk::Paintable>) {
             let obj = self.obj();
 
