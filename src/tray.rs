@@ -47,7 +47,7 @@ impl ksni::Tray for SnapgifTray {
     }
 
     fn title(&self) -> String {
-        "Snapgif".to_string()
+        "snapgif".to_string()
     }
 
     fn icon_name(&self) -> String {
@@ -90,7 +90,7 @@ impl ksni::Tray for SnapgifTray {
             .into(),
             MenuItem::Separator,
             StandardItem {
-                label: gettext("Show Snapgif"),
+                label: gettext("Show snapgif"),
                 activate: Box::new(|tray: &mut Self| tray.send(TrayCommand::ShowWindow)),
                 ..Default::default()
             }

@@ -23,7 +23,7 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
+msgid "snapgif"
 msgstr "கூஹா"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
@@ -49,14 +49,14 @@ msgstr ""
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
 "கூஹா என்பது குறைந்தபட்ச இடைமுகத்துடன் கூடிய எளிய ஸ்கிரீன் ரெக்கார்டர் ஆகும். நீங்கள் பல "
 "அமைப்புகளை உள்ளமைக்காமல் பதிவு பொத்தானைக் கிளிக் செய்யலாம்."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
+msgid "The main features of snapgif include the following:"
 msgstr "கூஹாவின் முக்கிய அம்சங்கள் பின்வருவனவற்றை உள்ளடக்குகின்றன:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
@@ -287,7 +287,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "விசைப்பலகை குறுக்குவழிகள்"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
+msgid "_About snapgif"
 msgstr "_கூஹா பற்றி"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
@@ -682,8 +682,8 @@ msgstr "தேர்வு"
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If it is installed but still "
 #~ "does not work properly, please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "GStreamer செருகுநிரல் நிறுவப்படாமல் இருக்கலாம். அது நிறுவப்பட்டும், இன்னும் சரியாக "
-#~ "வேலை செய்யவில்லை என்றால், தயவுசெய்து <a href=\"https://github.com/hex-0x0/Snapgif/"
-#~ "issues\">Snapgif இன் வெளியீட்டுப் பக்கத்திற்கு</a> புகாரளிக்கவும்."
+#~ "வேலை செய்யவில்லை என்றால், தயவுசெய்து <a href=\"https://github.com/hex-0x0/snapgif/"
+#~ "issues\">snapgif இன் வெளியீட்டுப் பக்கத்திற்கு</a> புகாரளிக்கவும்."

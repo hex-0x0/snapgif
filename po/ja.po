@@ -28,8 +28,8 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
-msgstr "Snapgif"
+msgid "snapgif"
+msgstr "snapgif"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
@@ -55,15 +55,15 @@ msgstr "直感的かつ分かりやすい方法で気を散らすことなく画
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Snapgif はシンプルでミニマルなインターフェイスを備えたスクリーンレコーダーで"
+"snapgif はシンプルでミニマルなインターフェイスを備えたスクリーンレコーダーで"
 "す。複雑な設定をせず、ボタン一つで録画することができます。"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
-msgstr "Snapgif の主な機能は以下の通りです:"
+msgid "The main features of snapgif include the following:"
+msgstr "snapgif の主な機能は以下の通りです:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
@@ -293,8 +293,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "キーボードショートカット(_K)"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
-msgstr "Snapgif について(_A)"
+msgid "_About snapgif"
+msgstr "snapgif について(_A)"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35
@@ -694,11 +694,11 @@ msgstr "選択範囲"
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If it is installed but still "
 #~ "does not work properly, please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "GStreamer プラグインがインストールされていない可能性があります。インストー"
-#~ "ル済みなのに動かない場合は、<a href=\"https://github.com/hex-0x0/Snapgif/"
-#~ "issues\">Snapgifのバグトラッカー</a>で報告してください。"
+#~ "ル済みなのに動かない場合は、<a href=\"https://github.com/hex-0x0/snapgif/"
+#~ "issues\">snapgifのバグトラッカー</a>で報告してください。"
 
 #~ msgid "Record Computer Sounds"
 #~ msgstr "コンピュータの音声を録音する"
@@ -735,49 +735,49 @@ msgstr "選択範囲"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
 #~ "ランタイムがインストール済みか確認してください。<a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">動作しない場合</a>も参照してくだ"
+#~ "github.com/hex-0x0/snapgif#-it-doesnt-work\">動作しない場合</a>も参照してくだ"
 #~ "さい。"
 
 #~ msgid ""
 #~ "Make sure that the saving location exists or is accessible. If it "
 #~ "actually exists or is accessible, something went wrong and please report "
-#~ "to <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</"
+#~ "to <a href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif's issue page</"
 #~ "a>."
 #~ msgstr ""
 #~ "保存先が存在していてアクセス可能か確認してください。存在していてアクセス可"
 #~ "能なのに動かない場合、何らかの不具合が発生しているので<a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif/issues\">Snapgifのバグトラッカー</a>で報告してくださ"
+#~ "github.com/hex-0x0/snapgif/issues\">snapgifのバグトラッカー</a>で報告してくださ"
 #~ "い。"
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If it actually exists, "
 #~ "something went wrong and please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "保存先が存在するか確認してください。存在しているのに動かない場合、何らかの"
-#~ "不具合が発生しているので<a href=\"https://github.com/hex-0x0/Snapgif/"
-#~ "issues\">Snapgifのバグトラッカー</a>で報告してください。"
+#~ "不具合が発生しているので<a href=\"https://github.com/hex-0x0/snapgif/"
+#~ "issues\">snapgifのバグトラッカー</a>で報告してください。"
 
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If not, please report to <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "GStreamer プラグインがインストールされていない可能性があります。インストー"
 #~ "ル済みなのにこのエラーが表示されている場合は、<a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif/issues\">Snapgifのバグトラッカー</a>で報告してくださ"
+#~ "github.com/hex-0x0/snapgif/issues\">snapgifのバグトラッカー</a>で報告してくださ"
 #~ "い。"
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If not, something went wrong "
-#~ "and please report to <a href=\"https://github.com/hex-0x0/Snapgif/"
-#~ "issues\">Snapgif's issue page</a>."
+#~ "and please report to <a href=\"https://github.com/hex-0x0/snapgif/"
+#~ "issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "保存先の場所が存在するか確認してください。保存先が存在している場合、何らか"
-#~ "の不具合が発生しているので<a href=\"https://github.com/hex-0x0/Snapgif/"
-#~ "issues\">Snapgifのバグトラッカー</a>で報告してください。"
+#~ "の不具合が発生しているので<a href=\"https://github.com/hex-0x0/snapgif/"
+#~ "issues\">snapgifのバグトラッカー</a>で報告してください。"
 
 #~ msgid "Open menu"
 #~ msgstr "メニューを開く"
@@ -797,5 +797,5 @@ msgstr "選択範囲"
 #~ msgid "Keyboard Shortcuts"
 #~ msgstr "キーボードショートカット"
 
-#~ msgid "About Snapgif"
-#~ msgstr "Snapgif について"
+#~ msgid "About snapgif"
+#~ msgstr "snapgif について"

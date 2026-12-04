@@ -61,7 +61,7 @@ impl Settings {
         let saving_location =
             glib::user_special_dir(glib::UserDirectory::Videos).unwrap_or_else(glib::home_dir);
 
-        let snapgif_saving_location = saving_location.join("Snapgif");
+        let snapgif_saving_location = saving_location.join("snapgif");
 
         if let Err(err) = fs::create_dir_all(&snapgif_saving_location) {
             tracing::warn!(

@@ -197,7 +197,7 @@ impl Recording {
                 gettext_f(
                     // Translators: Do NOT translate the contents between '{' and '}', this is a variable name.
                     "Check out {link} for help.",
-                    &[("link", r#"<a href="https://github.com/hex-0x0/Snapgif#-it-doesnt-work">It Doesn't Work page</a>"#)],
+                    &[("link", r#"<a href="https://github.com/hex-0x0/snapgif#-it-doesnt-work">It Doesn't Work page</a>"#)],
                 ),
             )
         })?;
@@ -833,7 +833,7 @@ async fn new_screencast_session(
 fn new_recording_path(saving_location: &Path, extension: impl AsRef<OsStr>) -> PathBuf {
     let file_name = glib::DateTime::now_local()
         .expect("You are somehow on year 9999")
-        .format("Snapgif-%F-%H-%M-%S")
+        .format("snapgif-%F-%H-%M-%S")
         .expect("Invalid format string");
 
     let mut path = saving_location.join(file_name);

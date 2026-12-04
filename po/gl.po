@@ -23,8 +23,8 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
-msgstr "Snapgif"
+msgid "snapgif"
+msgstr "snapgif"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
@@ -48,15 +48,15 @@ msgstr "Capture a súa pantalla de forma intuitiva e directa, sen distraccións.
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Snapgif é un gravador de pantalla simple con unha interface minimalista. Só "
+"snapgif é un gravador de pantalla simple con unha interface minimalista. Só "
 "faga clic no botón gravar sen ter que configurar un centar de axustes."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
-msgstr "As características principais de Snapgif inclúen o seguinte:"
+msgid "The main features of snapgif include the following:"
+msgstr "As características principais de snapgif inclúen o seguinte:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
@@ -290,8 +290,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Atallos de teclado"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
-msgstr "_Sobre Snapgif"
+msgid "_About snapgif"
+msgstr "_Sobre snapgif"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35
@@ -581,12 +581,12 @@ msgstr "Área"
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If it is installed but still "
 #~ "does not work properly, please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "É posíbel que un engadido de GStreamer non esté instalado. Se está "
 #~ "instalado pero segue sen funcionar correctamente, por favor informe na <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">páxina de incidencias de "
-#~ "Snapgif</a>."
+#~ "href=\"https://github.com/hex-0x0/snapgif/issues\">páxina de incidencias de "
+#~ "snapgif</a>."
 
 #~ msgid "Record Computer Sounds"
 #~ msgstr "Gravar sons do computador"
@@ -623,48 +623,48 @@ msgstr "Área"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
 #~ "Asegúrese comprobar as dependencias de tempo de execución e <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif#-it-doesnt-work\">a página non "
+#~ "href=\"https://github.com/hex-0x0/snapgif#-it-doesnt-work\">a página non "
 #~ "funciona</a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists or is accessible. If it "
 #~ "actually exists or is accessible, something went wrong and please report "
-#~ "to <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</"
+#~ "to <a href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif's issue page</"
 #~ "a>."
 #~ msgstr ""
 #~ "Asegúrese de que a localización de gardado existe ou é accesíbel. Se "
 #~ "existe ou é accesíbel, algo foi mal e, por favor, informe na <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">páxina de incidencias de "
-#~ "Snapgif</a>."
+#~ "href=\"https://github.com/hex-0x0/snapgif/issues\">páxina de incidencias de "
+#~ "snapgif</a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If it actually exists, "
 #~ "something went wrong and please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Asegúrese de que a localización de gardado existe. Se realmente existe, "
 #~ "algo foi mal e por favor informe á <a href=\"https://github.com/SeaDve/"
-#~ "Snapgif/issues\">páxina de incidencias de Snapgif</a>."
+#~ "snapgif/issues\">páxina de incidencias de snapgif</a>."
 
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If not, please report to <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "É posíbel que un engadido de GStreamer non esté instalado. Se non é así, "
-#~ "por favor informe <a href=\"https://github.com/hex-0x0/Snapgif/issues\">na "
-#~ "página de problemas de Snapgif</a>."
+#~ "por favor informe <a href=\"https://github.com/hex-0x0/snapgif/issues\">na "
+#~ "página de problemas de snapgif</a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If not, something went wrong "
-#~ "and please report to <a href=\"https://github.com/hex-0x0/Snapgif/"
-#~ "issues\">Snapgif's issue page</a>."
+#~ "and please report to <a href=\"https://github.com/hex-0x0/snapgif/"
+#~ "issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Asegúrese que a localización de gardado existe. Se non é así, algo foi "
-#~ "mal e por favor informe <a href=\"https://github.com/hex-0x0/Snapgif/"
-#~ "issues\">na página de problemas de Snapgif</a>."
+#~ "mal e por favor informe <a href=\"https://github.com/hex-0x0/snapgif/"
+#~ "issues\">na página de problemas de snapgif</a>."
 
 #~ msgid ""
 #~ "Capture your screen in a straightforward and painless way without "

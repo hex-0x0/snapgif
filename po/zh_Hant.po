@@ -26,8 +26,8 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
-msgstr "Snapgif"
+msgid "snapgif"
+msgstr "snapgif"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
@@ -51,15 +51,15 @@ msgstr "用可觀並直覺的方式截取您的螢幕，沒有讓人分心的東
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Snapgif 是一個簡潔的螢幕錄影工具。Snapgif 使用極簡化的介面，您只需要按下錄影按"
+"snapgif 是一個簡潔的螢幕錄影工具。snapgif 使用極簡化的介面，您只需要按下錄影按"
 "鈕，不需要調整一大堆設定。"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
-msgstr "以下是 Snapgif 的主要功能："
+msgid "The main features of snapgif include the following:"
+msgstr "以下是 snapgif 的主要功能："
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
@@ -291,8 +291,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "鍵盤快捷鍵(_K)"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
-msgstr "關於 Snapgif(_A)"
+msgid "_About snapgif"
+msgstr "關於 snapgif(_A)"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35
@@ -575,10 +575,10 @@ msgstr "選取區域"
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If it is installed but still "
 #~ "does not work properly, please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "可能有一個 GStreamer 外掛程式尚未安裝。如果已經安裝了卻還是無法正常運作，"
-#~ "請到 <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif 的 issue 頁"
+#~ "請到 <a href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif 的 issue 頁"
 #~ "面</a>進行回報。"
 
 #~ msgid "Record Computer Sounds"
@@ -616,17 +616,17 @@ msgstr "選取區域"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
 #~ "請確保執行時所需的軟體有安裝。也請參照<a href=\"https://github.com/SeaDve/"
-#~ "Snapgif#-it-doesnt-work\">無法正常運作時的說明</a>。"
+#~ "snapgif#-it-doesnt-work\">無法正常運作時的說明</a>。"
 
 #~ msgid ""
 #~ "Make sure that the saving location exists or is accessible. If it "
 #~ "actually exists or is accessible, something went wrong and please report "
-#~ "to <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</"
+#~ "to <a href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif's issue page</"
 #~ "a>."
 #~ msgstr ""
 #~ "請確保儲存的目的地存在或是可存取。如果它的確存在或可存取，那就代表有東西出"
-#~ "錯了，請到 <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif 的 "
+#~ "錯了，請到 <a href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif 的 "
 #~ "issue 頁面</a>進行回報。"

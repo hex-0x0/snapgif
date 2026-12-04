@@ -24,8 +24,8 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
-msgstr "Snapgif"
+msgid "snapgif"
+msgstr "snapgif"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
@@ -49,16 +49,16 @@ msgstr "Snimi ekran na intuitivan i jednostavan način."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Snapgif je jednostavan program za snimanje ekrana s minimalističkim sučeljem. "
+"snapgif je jednostavan program za snimanje ekrana s minimalističkim sučeljem. "
 "Jednostavno pritisni gumb za snimanje bez potrebe za konfiguriranjem hrpe "
 "postavki."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
-msgstr "Glavne Snapgif funkcije uključuju:"
+msgid "The main features of snapgif include the following:"
+msgstr "Glavne snapgif funkcije uključuju:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
@@ -290,8 +290,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Tipkovni prečaci"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
-msgstr "_O aplikaciji Snapgif"
+msgid "_About snapgif"
+msgstr "_O aplikaciji snapgif"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35
@@ -694,11 +694,11 @@ msgstr "Odabir"
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If it is installed but still "
 #~ "does not work properly, please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Dodatak GStreamer možda nije instaliran. Ako je instaliran, ali i dalje "
 #~ "ne radi ispravno, prijavi problem na <a href=\"https://github.com/SeaDve/"
-#~ "Snapgif/issues\">Snapgif</a> stranici za prijavu problema."
+#~ "snapgif/issues\">snapgif</a> stranici za prijavu problema."
 
 #~ msgid "Record Computer Sounds"
 #~ msgstr "Snimi zvukove računala"
@@ -735,46 +735,46 @@ msgstr "Odabir"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
-#~ "Provjeri ovisnosti i stranicu <a href=\"https://github.com/hex-0x0/Snapgif#-"
+#~ "Provjeri ovisnosti i stranicu <a href=\"https://github.com/hex-0x0/snapgif#-"
 #~ "it-doesnt-work\">It Doesn't Work</a> (Ne radi)."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists or is accessible. If it "
 #~ "actually exists or is accessible, something went wrong and please report "
-#~ "to <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</"
+#~ "to <a href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif's issue page</"
 #~ "a>."
 #~ msgstr ""
 #~ "Provjeri postoji li mjesto spremanja ili je li dostupno. Ako stvarno "
 #~ "postoji ili je dostupno, dogodilo se nešto krivo. Prijavi problem na <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif</a> stranici za "
+#~ "href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif</a> stranici za "
 #~ "prijavu problema."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If it actually exists, "
 #~ "something went wrong and please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Provjeri postoji li mjesto za spremanje. Ako postoji, nešto ne radi "
-#~ "ispravno te prijavi problem na <a href=\"https://github.com/hex-0x0/Snapgif/"
-#~ "issues\">Snapgif</a> stranici za prijavu problema."
+#~ "ispravno te prijavi problem na <a href=\"https://github.com/hex-0x0/snapgif/"
+#~ "issues\">snapgif</a> stranici za prijavu problema."
 
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If not, please report to <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "GStreamer priključak možda nije instaliran. Ako nije, prijavi na <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Koohinu stranicu za "
+#~ "href=\"https://github.com/hex-0x0/snapgif/issues\">Koohinu stranicu za "
 #~ "prijavu problema</a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If not, something went wrong "
-#~ "and please report to <a href=\"https://github.com/hex-0x0/Snapgif/"
-#~ "issues\">Snapgif's issue page</a>."
+#~ "and please report to <a href=\"https://github.com/hex-0x0/snapgif/"
+#~ "issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Provjeri postoji li mjesto za spremanje. Ako ne, dogodilo se nešto krivo. "
-#~ "Prijavi ovaj problem na <a href=\"https://github.com/hex-0x0/Snapgif/"
+#~ "Prijavi ovaj problem na <a href=\"https://github.com/hex-0x0/snapgif/"
 #~ "issues\">Koohinu stranicu za prijavu problema</a>."
 
 #~ msgid ""

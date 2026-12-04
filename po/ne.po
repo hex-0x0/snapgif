@@ -24,7 +24,7 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
 #, fuzzy
-msgid "Snapgif"
+msgid "snapgif"
 msgstr "कोहा"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
@@ -50,12 +50,12 @@ msgstr "आफ्नो स्क्रिनलाई सहज र सीध�
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
+msgid "The main features of snapgif include the following:"
 msgstr "कोहा को मुख्य विशेषताहरु निम्न समावेश छन्:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
@@ -290,7 +290,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_कीबोर्ड सर्टकटहरू"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
+msgid "_About snapgif"
 msgstr "_कोहा को बारेमा"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
@@ -606,7 +606,7 @@ msgstr "चयन"
 #, fuzzy
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
-#~ "रनटाइम निर्भरता र <a href=\"https://github.com/hex-0x0/Snapgif#-it-doesnt-"
+#~ "रनटाइम निर्भरता र <a href=\"https://github.com/hex-0x0/snapgif#-it-doesnt-"
 #~ "work\"> को लागि जाँच गर्न निश्चित गर्नुहोस्"

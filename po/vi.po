@@ -21,8 +21,8 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
-msgstr "Snapgif"
+msgid "snapgif"
+msgstr "snapgif"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
@@ -46,15 +46,15 @@ msgstr "Ghi lại màn hình theo cách trực quan, đơn giản và không gâ
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Snapgif là trình ghi màn hình đơn giản với giao diện tối giản. Bạn chỉ cần "
+"snapgif là trình ghi màn hình đơn giản với giao diện tối giản. Bạn chỉ cần "
 "nhấn nút ghi mà không phải cấu hình hàng loạt thiết lập."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
-msgstr "Các tính năng chính của Snapgif bao gồm:"
+msgid "The main features of snapgif include the following:"
+msgstr "Các tính năng chính của snapgif bao gồm:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
@@ -285,8 +285,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "Phím _tắt"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
-msgstr "_Giới thiệu Snapgif"
+msgid "_About snapgif"
+msgstr "_Giới thiệu snapgif"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35

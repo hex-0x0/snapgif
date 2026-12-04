@@ -23,8 +23,8 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
-msgstr "Snapgif"
+msgid "snapgif"
+msgstr "snapgif"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
@@ -49,16 +49,16 @@ msgstr ""
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Snapgif es un enregistrador d’ecran simple amb una interfàcia minimalista. "
+"snapgif es un enregistrador d’ecran simple amb una interfàcia minimalista. "
 "Podètz simplament clicar lo boton d’enregistrament sens aver de configurar "
 "un fum de paramètres."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
-msgstr "Las caracteristicas principalas de Snapgif son las seguentas :"
+msgid "The main features of snapgif include the following:"
+msgstr "Las caracteristicas principalas de snapgif son las seguentas :"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
@@ -295,8 +295,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Acorchis de clavièr"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
-msgstr "_A prepaus de Snapgif"
+msgid "_About snapgif"
+msgstr "_A prepaus de snapgif"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35

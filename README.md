@@ -1,14 +1,14 @@
 <h1 align="center">
-  <img alt="Snapgif" src="data/icons/io.github.hex_0x0.Snapgif.svg" width="160" height="160"/>
+  <img alt="snapgif" src="data/icons/io.github.hex_0x0.Snapgif.svg" width="160" height="160"/>
   <br>
-  Snapgif
+  snapgif
 </h1>
 
 <p align="center">
   <strong>Capture your screen as a GIF, as easily as taking a screenshot</strong>
 </p>
 
-Snapgif is a small screen recorder for Linux focused on quick, compact GIFs.
+snapgif is a small screen recorder for Linux focused on quick, compact GIFs.
 Pick a monitor, window or area, hit record, and get a GIF ready to paste.
 
 ## Features
@@ -65,7 +65,7 @@ ninja -C _build install
 
 ## Credits
 
-Snapgif is based on [Kooha](https://github.com/SeaDve/Kooha) by Dave Patrick
+snapgif is based on [Kooha](https://github.com/SeaDve/Kooha) by Dave Patrick
 Caberto and its contributors and translators. Thank you for the excellent
 foundation.
 
@@ -73,6 +73,6 @@ GIF encoding uses [gifski](https://gif.ski) by Kornel Lesiński.
 
 ## License
 
-Snapgif is licensed under the GNU Affero General Public License, version 3 or
+snapgif is licensed under the GNU Affero General Public License, version 3 or
 later (see [COPYING](COPYING)). Kooha is licensed under the GNU GPL v3 or later;
 gifski is licensed under the AGPL v3, which the combined work follows.

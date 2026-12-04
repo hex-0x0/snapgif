@@ -197,7 +197,7 @@ impl Application {
     /// Notification shown while the window is hidden during a recording.
     pub fn send_recording_notification(&self) {
         let notification = gio::Notification::new(&gettext("Recording"));
-        notification.set_body(Some(&gettext("Snapgif is recording your screen")));
+        notification.set_body(Some(&gettext("snapgif is recording your screen")));
         notification.set_default_action("app.show-window");
         notification.add_button(&gettext("Stop"), "app.stop-recording");
 
@@ -351,7 +351,7 @@ impl Application {
     }
 
     pub fn run(&self) -> glib::ExitCode {
-        tracing::info!("Snapgif ({})", APP_ID);
+        tracing::info!("snapgif ({})", APP_ID);
         tracing::info!("Version: {} ({})", VERSION, PROFILE);
         tracing::info!("Datadir: {}", PKGDATADIR);
 

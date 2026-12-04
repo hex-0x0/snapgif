@@ -33,8 +33,8 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
-msgstr "Snapgif"
+msgid "snapgif"
+msgstr "snapgif"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
@@ -59,16 +59,16 @@ msgstr ""
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Snapgif jest prostą nagrywarką ekranu z minimalistycznym interfejsem. Możesz "
+"snapgif jest prostą nagrywarką ekranu z minimalistycznym interfejsem. Możesz "
 "po prostu wcisnąć przycisk nagrywania bez konieczności konfigurowania "
 "mnóstwa ustawień."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
-msgstr "Główne funkcjonalności Snapgif to:"
+msgid "The main features of snapgif include the following:"
+msgstr "Główne funkcjonalności snapgif to:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
@@ -304,8 +304,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Skróty klawiszowe"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
-msgstr "_O Snapgif"
+msgid "_About snapgif"
+msgstr "_O snapgif"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35
@@ -703,11 +703,11 @@ msgstr "Zaznaczenie"
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If it is installed but still "
 #~ "does not work properly, please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Dodatek GStreamer może nie być zainstalowany. Jeżeli jest on "
 #~ "zainstalowany, a nadal nie działa poprawnie, proszę zgłosić to na <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">stronie problemów Snapgif</"
+#~ "href=\"https://github.com/hex-0x0/snapgif/issues\">stronie problemów snapgif</"
 #~ "a>."
 
 #~ msgid "Record Computer Sounds"
@@ -745,28 +745,28 @@ msgstr "Zaznaczenie"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
 #~ "Upewnij się, aby sprawdzić zależności uruchomieniowe oraz <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif#-it-doesnt-work\">stronę To nie "
+#~ "href=\"https://github.com/hex-0x0/snapgif#-it-doesnt-work\">stronę To nie "
 #~ "działa</a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists or is accessible. If it "
 #~ "actually exists or is accessible, something went wrong and please report "
-#~ "to <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</"
+#~ "to <a href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif's issue page</"
 #~ "a>."
 #~ msgstr ""
 #~ "Upewnij się, że lokalizacja zapisu istnieje lub jest dostępna. Jeśli "
 #~ "rzeczywiście istnieje lub jest dostępna, coś poszło nie tak, proszę "
-#~ "zgłosić to na <a href=\"https://github.com/hex-0x0/Snapgif/issues\">stronie "
-#~ "problemów Snapgif</a>."
+#~ "zgłosić to na <a href=\"https://github.com/hex-0x0/snapgif/issues\">stronie "
+#~ "problemów snapgif</a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If it actually exists, "
 #~ "something went wrong and please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Upewnij się, że lokalizacja zapisu istnieje. Jeżeli istnieje, to coś "
 #~ "poszło nie tak, proszę zgłosić to na <a href=\"https://github.com/SeaDve/"
-#~ "Snapgif/issues\">stronie problemów Snapgif</a>."
+#~ "snapgif/issues\">stronie problemów snapgif</a>."

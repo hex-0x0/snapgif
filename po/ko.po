@@ -1,5 +1,5 @@
-# Korean translation of Snapgif in the GNOME circle.
-# Copyright (C) Snapgif authors and many contributors.
+# Korean translation of snapgif in the GNOME circle.
+# Copyright (C) snapgif authors and many contributors.
 # This file is distributed under the same license as the snapgif package.
 # Seong-ho Cho <shcho@gnome.org>, 2021.
 # 정지우 <jgw1010@ajou.ac.kr>, 2023.
@@ -25,7 +25,7 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
+msgid "snapgif"
 msgstr "쿠하"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
@@ -52,14 +52,14 @@ msgstr "방해 요소 없이 직관적이고 간편한 방식으로 화면을 �
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
 "쿠하는 최소주의를 지향하는 인터페이스를 갖춘 간단한 화면 녹화기입니다. 번거로"
 "운 설정을 하지 않고 그냥 녹화 단추만 눌러 녹화할 수 있습니다."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
+msgid "The main features of snapgif include the following:"
 msgstr "쿠하의 주요 기능은 다음과 같습니다:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
@@ -295,7 +295,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_키보드 단축키"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
+msgid "_About snapgif"
 msgstr "쿠하 정보(_A)"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
@@ -629,26 +629,26 @@ msgstr "선택"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
-#~ "런타임 의존 요소와 <a href=\"https://github.com/hex-0x0/Snapgif#-it-doesnt-"
+#~ "런타임 의존 요소와 <a href=\"https://github.com/hex-0x0/snapgif#-it-doesnt-"
 #~ "work\">It Doesn't Work 페이지(영문)</a>를 확인하십시오."
 
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If not, please report to <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "지스트리머 플러그인을 설치하지 않은 것 같습니다. 이미 설치했다면 <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">쿠하 문제 보고 페이지</a>"
+#~ "href=\"https://github.com/hex-0x0/snapgif/issues\">쿠하 문제 보고 페이지</a>"
 #~ "에 보고하십시오."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If not, something went wrong "
-#~ "and please report to <a href=\"https://github.com/hex-0x0/Snapgif/"
-#~ "issues\">Snapgif's issue page</a>."
+#~ "and please report to <a href=\"https://github.com/hex-0x0/snapgif/"
+#~ "issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "저장 위치가 있는지 확인하십시오. 저장 위치가 있다면, 뭔가 잘못되었을 수 있"
-#~ "으므로 <a href=\"https://github.com/hex-0x0/Snapgif/issues\">쿠하 문제 보고 "
+#~ "으므로 <a href=\"https://github.com/hex-0x0/snapgif/issues\">쿠하 문제 보고 "
 #~ "페이지</a>에 보고하십시오."
 
 #~ msgid ""

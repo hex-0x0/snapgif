@@ -4,10 +4,10 @@
          xmlns:gnome="http://api.gnome.org/doap-extensions#"
          xmlns="http://usefulinc.com/ns/doap#">
 
-  <name xml:lang="en">Snapgif</name>
+  <name xml:lang="en">snapgif</name>
   <shortdesc xml:lang="en">Capture your screen as a GIF</shortdesc>
-  <homepage rdf:resource="https://github.com/hex-0x0/Snapgif" />
-  <bug-database rdf:resource="https://github.com/hex-0x0/Snapgif/issues"/>
+  <homepage rdf:resource="https://github.com/hex-0x0/snapgif" />
+  <bug-database rdf:resource="https://github.com/hex-0x0/snapgif/issues"/>
   <programming-language>Rust</programming-language>
 
   <maintainer>

@@ -24,8 +24,8 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
-msgstr "Snapgif"
+msgid "snapgif"
+msgstr "snapgif"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
@@ -49,15 +49,15 @@ msgstr "अपनी स्क्रीन को बिना किसी व�
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Snapgif न्यूनतम इंटरफ़ेस वाला एक सरल स्क्रीन रिकॉर्डर है। आप बहुत सारी सेटिंग्स विन्यस्त किए "
+"snapgif न्यूनतम इंटरफ़ेस वाला एक सरल स्क्रीन रिकॉर्डर है। आप बहुत सारी सेटिंग्स विन्यस्त किए "
 "बिना केवल रिकॉर्ड बटन पर क्लिक कर सकते हैं।"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
-msgstr "Snapgif की मुख्य विशेषताएं निम्नलिखित हैं:"
+msgid "The main features of snapgif include the following:"
+msgstr "snapgif की मुख्य विशेषताएं निम्नलिखित हैं:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
@@ -292,8 +292,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "कीबोर्ड शॉर्टकट (_K)"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
-msgstr "Snapgif के बारे में (_A)"
+msgid "_About snapgif"
+msgstr "snapgif के बारे में (_A)"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35

@@ -24,7 +24,7 @@ pub fn output_path_for(input: &gio::File, dir: &Path) -> PathBuf {
     let stem = input
         .path()
         .and_then(|path| path.file_stem().map(|s| s.to_string_lossy().into_owned()))
-        .unwrap_or_else(|| "Snapgif".to_string());
+        .unwrap_or_else(|| "snapgif".to_string());
 
     let mut path = dir.join(format!("{stem}.gif"));
     let mut n = 1;

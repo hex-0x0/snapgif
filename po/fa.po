@@ -31,7 +31,7 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
+msgid "snapgif"
 msgstr "کوها"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
@@ -56,14 +56,14 @@ msgstr "صفحه‌نمایش خود را به صورت شهودی و سرراس
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
 "کوها یک ضبط کنندهٔ صفحه‌نمایش با رابطی کمینه‌گراست. فقط لازم است روی دکمهٔ ضبط "
 "کلیک کنید؛ بدون نیاز به پیکربندی هیچ تنظیماتی."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
+msgid "The main features of snapgif include the following:"
 msgstr "قابلیت‌های اصلی کوها عبارتند از:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
@@ -298,7 +298,7 @@ msgid "_Keyboard Shortcuts"
 msgstr "_ میان‌برهای کیبورد"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
+msgid "_About snapgif"
 msgstr "_دربارهٔ کوها"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
@@ -674,10 +674,10 @@ msgstr "انتخاب"
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If it is installed but still "
 #~ "does not work properly, please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "شاید افزایهٔ جی‌استریمری نصب نشده باشد. اگر نصب شده ولی همچنان درست کار "
-#~ "نمی‌کند، لطفاً به <a href=\"https://github.com/hex-0x0/Snapgif/issues\">صفحهٔ "
+#~ "نمی‌کند، لطفاً به <a href=\"https://github.com/hex-0x0/snapgif/issues\">صفحهٔ "
 #~ "اشکالات کوها</a> گزارش کنید."
 
 #~ msgid "Record Computer Sounds"
@@ -715,15 +715,15 @@ msgstr "انتخاب"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
-#~ "حتماً وابستگی‌های اجرا و <a href=\"https://github.com/hex-0x0/Snapgif#-it-"
+#~ "حتماً وابستگی‌های اجرا و <a href=\"https://github.com/hex-0x0/snapgif#-it-"
 #~ "doesnt-work\">صفحهٔ این کار نمی‌کند</a> را بررسی کنید."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists or is accessible. If it "
 #~ "actually exists or is accessible, something went wrong and please report "
-#~ "to <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</"
+#~ "to <a href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif's issue page</"
 #~ "a>."
 #~ msgstr ""
 #~ "مطمئن شوید که مکان ذخیره‌سازی وجود دارد یا در دسترس است. اگر وجود دارد یا "

@@ -387,7 +387,7 @@
         <attribute name="action">app.shortcuts</attribute>
       </item>
       <item>
-        <attribute name="label" translatable="yes">_About Snapgif</attribute>
+        <attribute name="label" translatable="yes">_About snapgif</attribute>
         <attribute name="action">app.show-about</attribute>
       </item>
     </section>

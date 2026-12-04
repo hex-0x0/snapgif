@@ -25,8 +25,8 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
-msgstr "Snapgif"
+msgid "snapgif"
+msgstr "snapgif"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
@@ -50,16 +50,16 @@ msgstr "Καταγράψτε την οθόνη σας εύκολα και απλ
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Το Snapgif είναι ένα απλό καταγραφικό οθόνης με μινιμαλιστική διεπαφή. Απλώς "
+"Το snapgif είναι ένα απλό καταγραφικό οθόνης με μινιμαλιστική διεπαφή. Απλώς "
 "κάνετε κλικ στο κουμπί εγγραφής χωρίς να χρειάζεται να διαμορφώσετε ένα σωρό "
 "ρυθμίσεις."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
-msgstr "Τα κύρια χαρακτηριστικά του Snapgif περιλαμβάνουν τα ακόλουθα:"
+msgid "The main features of snapgif include the following:"
+msgstr "Τα κύρια χαρακτηριστικά του snapgif περιλαμβάνουν τα ακόλουθα:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
@@ -299,8 +299,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Συντομεύσεις Πληκτρολογίου"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
-msgstr "_Σχετικά με το Snapgif"
+msgid "_About snapgif"
+msgstr "_Σχετικά με το snapgif"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35

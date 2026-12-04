@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest a feature to help Snapgif improve.
+about: Suggest a feature to help snapgif improve.
 title: ''
 labels: ''
 assignees: ''
@@ -9,14 +9,14 @@ assignees: ''
 **Feature summary**
 
 <!--
-Describe what you would like to be able to do with Snapgif that you
+Describe what you would like to be able to do with snapgif that you
 currently cannot do.
 -->
 
 **How would you like it to work**
 
 <!--
-If you can think of a way Snapgif might be able to do this, let us know
+If you can think of a way snapgif might be able to do this, let us know
 here.
 -->
 

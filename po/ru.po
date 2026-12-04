@@ -38,8 +38,8 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
-msgstr "Snapgif"
+msgid "snapgif"
+msgstr "snapgif"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
@@ -63,16 +63,16 @@ msgstr "Захватывайте свой экран интуитивным и �
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Snapgif — это простая программа для записи экрана с минималистичным "
+"snapgif — это простая программа для записи экрана с минималистичным "
 "интерфейсом. Вы можете просто нажать кнопку записи без необходимости "
 "настраивать кучу параметров."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
-msgstr "Основные функции Snapgif включают:"
+msgid "The main features of snapgif include the following:"
+msgstr "Основные функции snapgif включают:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
@@ -303,8 +303,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Сочетания клавиш"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
-msgstr "_О Snapgif"
+msgid "_About snapgif"
+msgstr "_О snapgif"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35
@@ -716,11 +716,11 @@ msgstr "Область"
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If it is installed but still "
 #~ "does not work properly, please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Плагин GStreamer, возможно, не установлен. Если он установлен, но не "
 #~ "работает, пожалуйста сообщите об этом на <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">странице \"Issues Snapgif\"</a>."
+#~ "SeaDve/Snapgif/issues\">странице \"Issues snapgif\"</a>."
 
 #~ msgid "Record Computer Sounds"
 #~ msgstr "Запись звуков компьютера"
@@ -757,31 +757,31 @@ msgstr "Область"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
 #~ "Не забудьте проверить зависимости и <a href=\"https://github.com/SeaDve/"
-#~ "Snapgif#-it-doesnt-work\">страницу \"Оно не работает!\"</a>."
+#~ "snapgif#-it-doesnt-work\">страницу \"Оно не работает!\"</a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists or is accessible. If it "
 #~ "actually exists or is accessible, something went wrong and please report "
-#~ "to <a href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</"
+#~ "to <a href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif's issue page</"
 #~ "a>."
 #~ msgstr ""
 #~ "Убедитесь что этот путь для сохранения существует и доступен для записи. "
 #~ "Если он существует и доступен для записи, что-то пошло не так. Пожалуйста "
-#~ "сообщите это на странице <a href=\"https://github.com/hex-0x0/Snapgif/"
-#~ "issues\"> \"Неполадки Snapgif\" </a>."
+#~ "сообщите это на странице <a href=\"https://github.com/hex-0x0/snapgif/"
+#~ "issues\"> \"Неполадки snapgif\" </a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If it actually exists, "
 #~ "something went wrong and please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Будьте уверены, что путь сохранения существует. Если он существует, то "
 #~ "что то пошло не так. Пожалуйста, уведомите нас об этом на <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">странице \"Проблемы "
-#~ "Snapgif\"</a>."
+#~ "href=\"https://github.com/hex-0x0/snapgif/issues\">странице \"Проблемы "
+#~ "snapgif\"</a>."
 
 #~ msgid ""
 #~ "Capture your screen in a straightforward and painless way without "
@@ -833,8 +833,8 @@ msgstr "Область"
 #~ msgid "Keyboard Shortcuts"
 #~ msgstr "Сочетания клавиш"
 
-#~ msgid "About Snapgif"
-#~ msgstr "О Snapgif"
+#~ msgid "About snapgif"
+#~ msgstr "О snapgif"
 
 #~ msgid "Select"
 #~ msgstr "Выбрать"

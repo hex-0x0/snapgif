@@ -24,8 +24,8 @@ msgstr ""
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:2
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:7 src/about.rs:24
 #: src/main.rs:61
-msgid "Snapgif"
-msgstr "Snapgif"
+msgid "snapgif"
+msgstr "snapgif"
 
 #: data/io.github.hex_0x0.Snapgif.desktop.in.in:3
 msgid "Screen Recorder"
@@ -49,16 +49,16 @@ msgstr "I-rekord ang iyong screen nang walang paggambala."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:11
 msgid ""
-"Snapgif is a simple screen recorder with a minimalist interface. You can just "
+"snapgif is a simple screen recorder with a minimalist interface. You can just "
 "click the record button without having to configure a bunch of settings."
 msgstr ""
-"Ang Snapgif ay isang simpleng pangrekord ng screen na may minimalist na "
+"Ang snapgif ay isang simpleng pangrekord ng screen na may minimalist na "
 "interface. Pindutin lamang ang record button nang hindi gumagalaw ng mga "
 "settings."
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:13
-msgid "The main features of Snapgif include the following:"
-msgstr "Ang mga pangunahing tampok ng Snapgif ay ang mga sumusunod:"
+msgid "The main features of snapgif include the following:"
+msgstr "Ang mga pangunahing tampok ng snapgif ay ang mga sumusunod:"
 
 #: data/io.github.hex_0x0.Snapgif.metainfo.xml.in.in:15
 msgid "🎙️ Record microphone, desktop audio, or both at the same time"
@@ -293,8 +293,8 @@ msgid "_Keyboard Shortcuts"
 msgstr "_Mga Shortcut sa Keyboard"
 
 #: data/resources/ui/window.ui:303
-msgid "_About Snapgif"
-msgstr "_Tungkol sa Snapgif"
+msgid "_About snapgif"
+msgstr "_Tungkol sa snapgif"
 
 #. Translators: Replace "translator-credits" with your names. Put a comma between.
 #: src/about.rs:35
@@ -641,10 +641,10 @@ msgstr "Seleksyon"
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If it is installed but still "
 #~ "does not work properly, please report to <a href=\"https://github.com/"
-#~ "SeaDve/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "SeaDve/Snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Maaaring may GStreamer plugin na hindi naka-install. Kung nakainstall "
-#~ "naman, paki-report sa <a href=\"https://github.com/hex-0x0/Snapgif/"
+#~ "naman, paki-report sa <a href=\"https://github.com/hex-0x0/snapgif/"
 #~ "issues\">issue page</a>."
 
 #~ msgid "Record Computer Sounds"
@@ -682,28 +682,28 @@ msgstr "Seleksyon"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and <a href=\"https://"
-#~ "github.com/hex-0x0/Snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
+#~ "github.com/hex-0x0/snapgif#-it-doesnt-work\">It Doesn't Work page</a>."
 #~ msgstr ""
 #~ "Paki-check kung kumpleto ang iyong mga runtime depencies at paki-check "
-#~ "rin ang <a href=\"https://github.com/hex-0x0/Snapgif#-it-doesnt-work\">It "
+#~ "rin ang <a href=\"https://github.com/hex-0x0/snapgif#-it-doesnt-work\">It "
 #~ "Doesn't Work na pahina</a>."
 
 #~ msgid ""
 #~ "A GStreamer plugin may not be installed. If not, please report to <a "
-#~ "href=\"https://github.com/hex-0x0/Snapgif/issues\">Snapgif's issue page</a>."
+#~ "href=\"https://github.com/hex-0x0/snapgif/issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Maaaring may GStreamer plugin na hindi naka-install. Kung hindi naman, "
-#~ "paki-report sa <a href=\"https://github.com/hex-0x0/Snapgif/issues\">issue "
-#~ "page ng Snapgif</a>."
+#~ "paki-report sa <a href=\"https://github.com/hex-0x0/snapgif/issues\">issue "
+#~ "page ng snapgif</a>."
 
 #~ msgid ""
 #~ "Make sure that the saving location exists. If not, something went wrong "
-#~ "and please report to <a href=\"https://github.com/hex-0x0/Snapgif/"
-#~ "issues\">Snapgif's issue page</a>."
+#~ "and please report to <a href=\"https://github.com/hex-0x0/snapgif/"
+#~ "issues\">snapgif's issue page</a>."
 #~ msgstr ""
 #~ "Paki-check kung nag-eexist ang iyong saving location. Kung hindi, "
 #~ "nagkaroon ng error at paki-report sa <a href=\"https://github.com/SeaDve/"
-#~ "Snapgif/issues\">issue page ng Snapgif</a>."
+#~ "snapgif/issues\">issue page ng snapgif</a>."
 
 #~ msgid ""
 #~ "Capture your screen in a straightforward and painless way without "
@@ -713,17 +713,17 @@ msgstr "Seleksyon"
 
 #~ msgid ""
 #~ "Make sure to check for the runtime dependencies and \"It Doesn't Work\" "
-#~ "page in Snapgif's readme page. ({})"
+#~ "page in snapgif's readme page. ({})"
 #~ msgstr ""
 #~ "Paki-check ang iyong mga runtime dependencies at ang \"It Doesn't Work\" "
-#~ "na pahina sa readme page ng Snapgif. ({})"
+#~ "na pahina sa readme page ng snapgif. ({})"
 
 #~ msgid ""
-#~ "A GStreamer plugin may not be installed. If not, please report to Snapgif's "
+#~ "A GStreamer plugin may not be installed. If not, please report to snapgif's "
 #~ "issue page. ({})"
 #~ msgstr ""
 #~ "Maaaring may GStreamer plugin na hindi naka-install. Kung hindi, paki-"
-#~ "report sa issue page ng Snapgif. ({})"
+#~ "report sa issue page ng snapgif. ({})"
 
 #~ msgid "Screencast Portal Request Failed"
 #~ msgstr "Screencast Portal Request Nag-fail"
@@ -794,8 +794,8 @@ msgstr "Seleksyon"
 #~ msgid "Keyboard Shortcuts"
 #~ msgstr "Mga keyboard shortcut"
 
-#~ msgid "About Snapgif"
-#~ msgstr "Tungkol sa Snapgif"
+#~ msgid "About snapgif"
+#~ msgstr "Tungkol sa snapgif"
 
 #~ msgid "Sorry! An error has occured."
 #~ msgstr "Sorry! Nagkaroon ng error."
@@ -861,9 +861,9 @@ msgstr "Seleksyon"
 #~ msgstr "Simpleng pangrekord ng screen"
 
 #~ msgid ""
-#~ "Snapgif is a simple screen recorder built with GTK. It allows you to record "
+#~ "snapgif is a simple screen recorder built with GTK. It allows you to record "
 #~ "your screen and also audio from your microphone or desktop."
 #~ msgstr ""
-#~ "Ang Snapgif ay isang simpleng pangrekord ng screen na binuo gamit ang GTK. "
+#~ "Ang snapgif ay isang simpleng pangrekord ng screen na binuo gamit ang GTK. "
 #~ "Maaari kang magrekord ng iyong screen at pati na rin ang tunog mula sa "
 #~ "mikropono o ispiker."

@@ -21,7 +21,7 @@ use crate::{
 pub fn present_dialog(parent: &impl IsA<gtk::Widget>) {
     let dialog = adw::AboutDialog::builder()
         .application_icon(APP_ID)
-        .application_name(gettext("Snapgif"))
+        .application_name(gettext("snapgif"))
         .developer_name("hex-0x0")
         .version(VERSION)
         .copyright("© 2026 hex-0x0\n© 2024 Dave Patrick Caberto (Kooha)")
@@ -29,8 +29,8 @@ pub fn present_dialog(parent: &impl IsA<gtk::Widget>) {
         .developers(vec!["hex-0x0"])
         // Translators: Replace "translator-credits" with your names. Put a comma between.
         .translator_credits(gettext("translator-credits"))
-        .issue_url("https://github.com/hex-0x0/Snapgif/issues")
-        .website("https://github.com/hex-0x0/Snapgif")
+        .issue_url("https://github.com/hex-0x0/snapgif/issues")
+        .website("https://github.com/hex-0x0/snapgif")
         .debug_info(debug_info())
         .debug_info_filename("snapgif-debug-info")
         .release_notes_version("0.1.0")
@@ -56,7 +56,7 @@ pub fn present_dialog(parent: &impl IsA<gtk::Widget>) {
 }
 
 fn release_notes() -> &'static str {
-    r#"<p>First release of Snapgif, based on Kooha 2.3.2:</p>
+    r#"<p>First release of snapgif, based on Kooha 2.3.2:</p>
     <ul>
       <li>GIFs are encoded with gifski: much smaller files and no more hanging while saving</li>
       <li>Review and trim GIFs before saving</li>
