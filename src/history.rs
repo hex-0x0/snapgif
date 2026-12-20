@@ -547,23 +547,63 @@ impl History {
                         "“{name}” moved to Trash",
                         &[("name", &entry.name())],
                     ));
-                    let removed = {
-                        let mut rows = this.rows.borrow_mut();
-                        rows.iter()
-                            .position(|(_, e)| e.path == entry.path)
-                            .map(|i| rows.remove(i).0)
-                    };
-                    if let Some(row) = removed {
-                        this.list_box.remove(&row);
-                    }
-                    this.apply_filter();
+                    this.remove_entry(&entry);
                 }
                 Err(err) => {
+                    // Folders picked outside the sandbox's own permissions are
+                    // reached through the document portal, and the trash
+                    // portal can't move files from there. Offer to delete it
+                    // instead, as Files does when a location has no trash.
                     tracing::warn!("Failed to trash `{}`: {:?}", entry.path.display(), err);
-                    this.toast(&gettext("Failed to move to Trash"));
+                    this.delete_permanently(&entry).await;
                 }
             }
         });
+    }
+
+    async fn delete_permanently(&self, entry: &Entry) {
+        let dialog = adw::AlertDialog::builder()
+            .heading(gettext("Delete Permanently?"))
+            .body(gettext_f(
+                "“{name}” can't be moved to the Trash from this folder. If you delete it, it will be permanently lost.",
+                &[("name", &entry.name())],
+            ))
+            .close_response("cancel")
+            .default_response("cancel")
+            .build();
+        dialog.add_responses(&[
+            ("cancel", &gettext("_Cancel")),
+            ("delete", &gettext("_Delete")),
+        ]);
+        dialog.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
+
+        if dialog.choose_future(Some(&self.window)).await != "delete" {
+            return;
+        }
+
+        match entry.file().delete_future(glib::Priority::DEFAULT).await {
+            Ok(()) => {
+                self.toast(&gettext_f("“{name}” deleted", &[("name", &entry.name())]));
+                self.remove_entry(entry);
+            }
+            Err(err) => {
+                tracing::warn!("Failed to delete `{}`: {:?}", entry.path.display(), err);
+                self.toast(&gettext("Failed to delete file"));
+            }
+        }
+    }
+
+    fn remove_entry(&self, entry: &Entry) {
+        let removed = {
+            let mut rows = self.rows.borrow_mut();
+            rows.iter()
+                .position(|(_, e)| e.path == entry.path)
+                .map(|i| rows.remove(i).0)
+        };
+        if let Some(row) = removed {
+            self.list_box.remove(&row);
+        }
+        self.apply_filter();
     }
 }
 

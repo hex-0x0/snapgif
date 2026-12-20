@@ -23,6 +23,13 @@ button.copy-done {
   color: var(--accent-bg-color);
 }
 
+/* Invisible, but still mapped and focused, so a window opened from it can
+   take focus even over a full-screen app. */
+window.concealed {
+  opacity: 0;
+  background: none;
+}
+
 window.area-selector .view-port {
   padding: 12px;
   padding-top: 6px;

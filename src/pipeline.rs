@@ -239,10 +239,17 @@ fn make_videocrop(data: &SelectAreaData) -> Result<gst::Element> {
 
     tracing::debug!(raw_top_crop, raw_left_crop, raw_right_crop, raw_bottom_crop);
 
-    let top_crop = round_to_even_f32(raw_top_crop).clamp(0, *stream_height);
-    let left_crop = round_to_even_f32(raw_left_crop).clamp(0, *stream_width);
-    let right_crop = round_to_even_f32(raw_right_crop).clamp(0, *stream_width);
-    let bottom_crop = round_to_even_f32(raw_bottom_crop).clamp(0, *stream_height);
+    // The frame is scaled to even dimensions before cropping (see `build`).
+    let (left_crop, right_crop) = fit_crop(
+        round_to_even_f32(raw_left_crop),
+        round_to_even_f32(raw_right_crop),
+        round_to_even(*stream_width),
+    );
+    let (top_crop, bottom_crop) = fit_crop(
+        round_to_even_f32(raw_top_crop),
+        round_to_even_f32(raw_bottom_crop),
+        round_to_even(*stream_height),
+    );
 
     tracing::debug!(top_crop, left_crop, right_crop, bottom_crop);
 
@@ -434,6 +441,19 @@ fn round_to_even_f32(number: f32) -> i32 {
     (number / 2.0).round() as i32 * 2
 }
 
+/// Smallest width or height left after cropping. Must be even.
+const MIN_CROPPED_SIZE: i32 = 2;
+
+/// Clamps the crops from both ends of a `size`-long side (all even) so at least
+/// `MIN_CROPPED_SIZE` remains. Cropping everything makes videocrop fail to
+/// negotiate, which stops the recording with a `not-negotiated` error.
+fn fit_crop(start: i32, end: i32, size: i32) -> (i32, i32) {
+    let max_total = (size - MIN_CROPPED_SIZE).max(0);
+    let start = start.clamp(0, max_total);
+    let end = end.clamp(0, max_total - start);
+    (start, end)
+}
+
 #[cfg(test)]
 mod test {
     use super::*;
@@ -466,6 +486,23 @@ mod test {
     fn even_round_to_even_f32() {
         assert_even!(round_to_even_f32(300.0));
         assert_even!(round_to_even_f32(6.0));
+    }
+
+    #[test]
+    fn fit_crop_leaves_area() {
+        // Untouched when the crop fits.
+        assert_eq!(fit_crop(100, 200, 1920), (100, 200));
+        // A zero-width selection keeps the minimum size.
+        assert_eq!(fit_crop(960, 960, 1920), (960, 958));
+        // Crops past the frame are clamped.
+        assert_eq!(fit_crop(2000, 500, 1920), (1918, 0));
+        assert_eq!(fit_crop(-4, -6, 1920), (0, 0));
+        for (start, end, size) in [(960, 960, 1920), (1000, 1000, 1366), (0, 4000, 768)] {
+            let (start, end) = fit_crop(start, end, size);
+            assert!(size - start - end >= MIN_CROPPED_SIZE);
+            assert_even!(start);
+            assert_even!(end);
+        }
     }
 
     #[test]

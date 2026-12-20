@@ -224,9 +224,12 @@ impl AreaSelector {
 
         imp.stack.set_visible_child(&imp.loading.get());
 
-        // Keep the main window out of the still frame. The main window shows
-        // itself again when the recording starts, is cancelled or fails.
-        parent.set_visible(false);
+        // Keep the main window out of the still frame. Make it invisible
+        // rather than hiding it, so it keeps focus and the selector can take
+        // it over; GNOME won't focus (or raise) a new window over a
+        // full-screen app otherwise. The main window shows itself again when
+        // the recording starts, is cancelled or fails.
+        let _concealed = ConcealGuard::new(parent);
         glib::timeout_future(HIDE_SETTLE_DELAY).await;
 
         let (result_tx, result_rx) = oneshot::channel();
@@ -312,6 +315,8 @@ impl AreaSelector {
         this.update_selection_ui();
 
         this.present();
+        // The selector has focus now, so the main window can go away for real.
+        parent.set_visible(false);
 
         let (paintable_rect_set_tx, paintable_rect_set_rx) = oneshot::channel();
         let paintable_rect_set_tx = RefCell::new(Some(paintable_rect_set_tx));
@@ -550,4 +555,20 @@ fn texture_from_sample(sample: &gst::Sample) -> Result<gdk::Texture> {
     );
 
     Ok(texture.upcast())
+}
+
+/// Makes a window invisible while keeping it mapped, until dropped.
+struct ConcealGuard(gtk::Window);
+
+impl ConcealGuard {
+    fn new(window: &gtk::Window) -> Self {
+        window.add_css_class("concealed");
+        Self(window.clone())
+    }
+}
+
+impl Drop for ConcealGuard {
+    fn drop(&mut self) {
+        self.0.remove_css_class("concealed");
+    }
 }

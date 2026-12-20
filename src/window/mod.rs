@@ -527,6 +527,7 @@ impl Window {
 
         // Dialogs below attach to this window, which the area selector may
         // have hidden.
+        self.remove_css_class("concealed");
         if !self.is_visible() {
             self.present();
         }
@@ -614,6 +615,7 @@ impl Window {
                 self.unhide_after_recording();
                 // The area selector hides the window; bring it back if the
                 // recording never got going.
+                self.remove_css_class("concealed");
                 if !self.is_visible() {
                     self.present();
                 }
@@ -626,6 +628,7 @@ impl Window {
             }
             RecordingState::Delayed { secs_left } => {
                 // Show the countdown even if the area selector hid the window.
+                self.remove_css_class("concealed");
                 if !self.is_visible() {
                     self.present();
                 }

@@ -229,6 +229,12 @@ impl Application {
             return;
         }
         self.settings().set_capture_mode(CaptureMode::Selection);
+        // Raise the window, invisibly, so it gets focus from the shortcut's
+        // activation and can pass it on to the area selector. Otherwise the
+        // selector opens behind a full-screen app. The window removes the
+        // class itself when it shows again.
+        window.add_css_class("concealed");
+        window.present();
         self.toggle_record();
     }
 
