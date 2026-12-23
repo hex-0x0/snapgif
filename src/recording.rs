@@ -24,6 +24,7 @@ use crate::{
     experimental::Feature,
     gif_encoder::GifEncoder,
     help::ContextWithHelp,
+    pause::PauseControl,
     i18n::gettext_f,
     pipeline::PipelineBuilder,
     screencast_portal::{
@@ -93,6 +94,7 @@ mod imp {
         pub(super) pipeline: OnceCell<gst::Pipeline>,
         pub(super) bus_watch_guard: RefCell<Option<BusWatchGuard>>,
         pub(super) gif_encoder: RefCell<Option<Rc<GifEncoder>>>,
+        pub(super) pause_control: PauseControl,
         pub(super) auto_stop_after: Cell<Option<gst::ClockTime>>,
         /// When flushing started and how many GIF frames were written by then.
         pub(super) flushing_started: Cell<Option<(Instant, usize)>>,
@@ -180,11 +182,7 @@ impl Recording {
             } else {
                 CursorMode::HIDDEN
             },
-            if Feature::WindowRecording.is_enabled() {
-                SourceType::MONITOR | SourceType::WINDOW
-            } else {
-                SourceType::MONITOR
-            },
+            SourceType::MONITOR | SourceType::WINDOW,
             Feature::MultipleVideoSources.is_enabled(),
             Some(&restore_token),
             PersistMode::Persistent,
@@ -228,6 +226,8 @@ impl Recording {
             raw_fd,
             streams.clone(),
         );
+
+        pipeline_builder.pause_control(imp.pause_control.clone());
 
         // Select area
         if settings.capture_mode() == CaptureMode::Selection {
@@ -328,11 +328,13 @@ impl Recording {
             "Recording can only be paused from recording state"
         );
 
-        self.pipeline()
-            .set_state(gst::State::Paused)
-            .context("Failed to set pipeline state to paused")?;
-
-        // TODO Handle effect on estimated final duration
+        let now = self
+            .pipeline()
+            .current_running_time()
+            .context("Pipeline has no running time")?;
+        self.imp().pause_control.pause(now);
+        self.set_state(RecordingState::Paused);
+        self.update_duration();
 
         Ok(())
     }
@@ -343,9 +345,12 @@ impl Recording {
             "Recording can only be resumed from paused state"
         );
 
-        self.pipeline()
-            .set_state(gst::State::Playing)
-            .context("Failed to set pipeline state to playing from paused")?;
+        let now = self
+            .pipeline()
+            .current_running_time()
+            .context("Pipeline has no running time")?;
+        self.imp().pause_control.resume(now);
+        self.set_state(RecordingState::Recording);
 
         Ok(())
     }
@@ -374,7 +379,7 @@ impl Recording {
 
         self.set_state(RecordingState::Flushing { progress: 0 });
         imp.estimated_final_duration
-            .set(pipeline.current_running_time());
+            .set(self.recorded_time());
         self.update_flushing_progress();
 
         tracing::debug!("Sending eos event to pipeline");
@@ -478,14 +483,25 @@ impl Recording {
         }
     }
 
+    /// Time recorded so far, not counting pauses.
+    fn recorded_time(&self) -> Option<gst::ClockTime> {
+        let imp = self.imp();
+        let running_time = imp.pipeline.get()?.current_running_time()?;
+        Some(imp.pause_control.recorded_time(running_time))
+    }
+
     fn update_duration(&self) {
         let imp = self.imp();
 
-        let clock_time = imp
-            .pipeline
-            .get()
-            .and_then(|pipeline| pipeline.query_position::<gst::ClockTime>())
-            .unwrap_or(gst::ClockTime::ZERO);
+        // The position while flushing tells how much was already encoded.
+        let clock_time = if matches!(self.state(), RecordingState::Flushing { .. }) {
+            imp.pipeline
+                .get()
+                .and_then(|pipeline| pipeline.query_position::<gst::ClockTime>())
+        } else {
+            self.recorded_time()
+        }
+        .unwrap_or(gst::ClockTime::ZERO);
 
         if clock_time == self.duration() {
             return;
@@ -676,7 +692,10 @@ impl Recording {
                 );
 
                 self.update_duration();
-                let duration = self.duration();
+                let duration = imp
+                    .estimated_final_duration
+                    .get()
+                    .unwrap_or_else(|| self.duration());
 
                 if let Err(err) = self.pipeline().set_state(gst::State::Null) {
                     tracing::error!("Failed to stop pipeline on eos: {:?}", err);
@@ -725,12 +744,15 @@ impl Recording {
                     new_state,
                 );
 
-                let state = match new_state {
-                    gst::State::Paused => RecordingState::Paused,
-                    gst::State::Playing => RecordingState::Recording,
-                    _ => return glib::ControlFlow::Continue,
-                };
-                self.set_state(state);
+                // Pausing doesn't change the pipeline state; see `PauseControl`.
+                if new_state == gst::State::Playing
+                    && matches!(
+                        self.state(),
+                        RecordingState::Init | RecordingState::Delayed { .. }
+                    )
+                {
+                    self.set_state(RecordingState::Recording);
+                }
 
                 glib::ControlFlow::Continue
             }

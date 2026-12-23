@@ -9,6 +9,7 @@
     "command": "snapgif",
     "finish-args": [
         "--device=dri",
+        "--filesystem=xdg-download",
         "--filesystem=xdg-videos",
         "--share=ipc",
         "--socket=fallback-x11",

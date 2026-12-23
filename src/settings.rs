@@ -1,4 +1,8 @@
-use std::{fs, path::PathBuf, time::Duration};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    time::Duration,
+};
 
 use adw::prelude::*;
 use anyhow::{Context, Result};
@@ -55,11 +59,10 @@ impl Settings {
         let stored_saving_location: PathBuf = self.0.get("saving-location");
 
         if !stored_saving_location.as_os_str().is_empty() {
-            return stored_saving_location;
+            return host_path(&stored_saving_location).unwrap_or(stored_saving_location);
         }
 
-        let saving_location =
-            glib::user_special_dir(glib::UserDirectory::Videos).unwrap_or_else(glib::home_dir);
+        let saving_location = default_saving_parent();
 
         let snapgif_saving_location = saving_location.join("snapgif");
 
@@ -150,6 +153,47 @@ impl Settings {
     }
 }
 
+/// The Videos folder, or Downloads if there is none. Some systems set Videos to
+/// the home folder itself, which the Flatpak can't write to: files saved there
+/// would silently disappear with the sandbox.
+fn default_saving_parent() -> PathBuf {
+    let home_dir = glib::home_dir();
+    [
+        glib::UserDirectory::Videos,
+        glib::UserDirectory::Downloads,
+    ]
+    .into_iter()
+    .filter_map(glib::user_special_dir)
+    .find(|dir| *dir != home_dir && dir.is_dir())
+    .unwrap_or_else(|| {
+        if Path::new("/.flatpak-info").exists() {
+            glib::user_data_dir()
+        } else {
+            home_dir
+        }
+    })
+}
+
+/// Folders picked with the file chooser are reached through the document
+/// portal in a sandbox, where files can't be moved to the trash. Returns the
+/// real path if the sandbox can access it directly.
+fn host_path(path: &Path) -> Option<PathBuf> {
+    const HOST_PATH_ATTRIBUTE: &str = "xattr::document-portal.host-path";
+
+    if !path.starts_with("/run") {
+        return None;
+    }
+    let info = gio::File::for_path(path)
+        .query_info(
+            HOST_PATH_ATTRIBUTE,
+            gio::FileQueryInfoFlags::NONE,
+            gio::Cancellable::NONE,
+        )
+        .ok()?;
+    let host_path = PathBuf::from(info.attribute_string(HOST_PATH_ATTRIBUTE)?.as_str());
+    host_path.is_dir().then_some(host_path)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -188,6 +232,6 @@ mod tests {
         gst::init().unwrap();
 
         assert!(Settings::default().profile().is_some());
-        assert!(Settings::default().profile().unwrap().supports_audio());
+        assert!(Settings::default().profile().unwrap().uses_gifski());
     }
 }

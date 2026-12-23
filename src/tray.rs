@@ -17,6 +17,7 @@ use crate::config::APP_ID;
 #[derive(Debug, Clone, Copy)]
 pub enum TrayCommand {
     ToggleRecord,
+    TogglePause,
     ShowWindow,
     SetOutputKind(&'static str),
     ShowPreferences,
@@ -26,6 +27,7 @@ pub enum TrayCommand {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct TrayState {
     pub is_recording: bool,
+    pub is_paused: bool,
     pub is_gif: bool,
 }
 
@@ -73,6 +75,17 @@ impl ksni::Tray for SnapgifTray {
             StandardItem {
                 label: record_label,
                 activate: Box::new(|tray: &mut Self| tray.send(TrayCommand::ToggleRecord)),
+                ..Default::default()
+            }
+            .into(),
+            StandardItem {
+                label: if self.state.is_paused {
+                    gettext("Resume Recording")
+                } else {
+                    gettext("Pause Recording")
+                },
+                visible: self.state.is_recording,
+                activate: Box::new(|tray: &mut Self| tray.send(TrayCommand::TogglePause)),
                 ..Default::default()
             }
             .into(),

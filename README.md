@@ -51,9 +51,13 @@ features that may be unstable.
 With Flatpak (recommended):
 
 ```shell
-flatpak-builder --user --install --force-clean build-dir build-aux/io.github.hex_0x0.Snapgif.Devel.json
-flatpak run io.github.hex_0x0.Snapgif.Devel
+flatpak-builder --user --install --force-clean build-dir build-aux/io.github.hex_0x0.Snapgif.json
+flatpak run io.github.hex_0x0.Snapgif
 ```
+
+For development, use `build-aux/io.github.hex_0x0.Snapgif.Devel.json`. It is a
+separate app (`io.github.hex_0x0.Snapgif.Devel`) with its own settings, debug
+logs and experimental formats.
 
 With Meson (needs meson, ninja, cargo, gtk4, libadwaita, gstreamer and
 gstreamer-plugins-base):

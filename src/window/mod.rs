@@ -67,6 +67,8 @@ mod imp {
 
         /// Whether the window was minimized because a recording started.
         pub(super) is_hidden_for_recording: Cell<bool>,
+        /// Whether the recording was paused when the view was last updated.
+        pub(super) was_paused: Cell<bool>,
         /// Whether a video is being converted to GIF.
         pub(super) is_converting: Cell<bool>,
         pub(super) inhibit_cookie: RefCell<Option<u32>>,
@@ -183,6 +185,14 @@ glib::wrapper! {
 impl Window {
     pub fn new(app: &Application) -> Self {
         glib::Object::builder().property("application", app).build()
+    }
+
+    pub fn is_paused(&self) -> bool {
+        self.imp()
+            .recording
+            .borrow()
+            .as_ref()
+            .is_some_and(|(recording, _)| matches!(recording.state(), RecordingState::Paused))
     }
 
     /// Returns `true` if a recording is running or paused.
@@ -637,18 +647,30 @@ impl Window {
                 imp.stack.set_visible_child(&*imp.delay_page);
             }
             RecordingState::Recording => {
+                if imp.was_paused.take() {
+                    // The window may have been opened to resume; hide it again.
+                    imp.is_hidden_for_recording.set(false);
+                }
                 self.hide_for_recording();
 
                 imp.pause_record_button
                     .set_icon_name("media-playback-pause-symbolic");
+                imp.pause_record_button
+                    .set_tooltip_text(Some(&gettext("Pause Recording")));
                 imp.recording_label.set_label(&gettext("Recording"));
                 imp.recording_time_label.remove_css_class("paused");
 
                 imp.stack.set_visible_child(&*imp.recording_page);
             }
             RecordingState::Paused => {
+                if !imp.was_paused.replace(true) && imp.is_hidden_for_recording.get() {
+                    Application::get().send_recording_notification(true);
+                }
+
                 imp.pause_record_button
                     .set_icon_name("media-playback-start-symbolic");
+                imp.pause_record_button
+                    .set_tooltip_text(Some(&gettext("Resume Recording")));
                 imp.recording_label.set_label(&gettext("Paused"));
                 imp.recording_time_label.add_css_class("paused");
 
@@ -749,11 +771,13 @@ impl Window {
         if self.is_visible() {
             self.minimize();
         }
-        Application::get().send_recording_notification();
+        Application::get().send_recording_notification(false);
     }
 
     fn unhide_after_recording(&self) {
         let imp = self.imp();
+
+        imp.was_paused.set(false);
 
         if !imp.is_hidden_for_recording.replace(false) {
             return;

@@ -195,9 +195,18 @@ impl Application {
     }
 
     /// Notification shown while the window is hidden during a recording.
-    pub fn send_recording_notification(&self) {
-        let notification = gio::Notification::new(&gettext("Recording"));
-        notification.set_body(Some(&gettext("snapgif is recording your screen")));
+    pub fn send_recording_notification(&self, is_paused: bool) {
+        let notification = if is_paused {
+            let notification = gio::Notification::new(&gettext("Paused"));
+            notification.set_body(Some(&gettext("The recording is paused")));
+            notification.add_button(&gettext("Resume"), "app.toggle-pause");
+            notification
+        } else {
+            let notification = gio::Notification::new(&gettext("Recording"));
+            notification.set_body(Some(&gettext("snapgif is recording your screen")));
+            notification.add_button(&gettext("Pause"), "app.toggle-pause");
+            notification
+        };
         notification.set_default_action("app.show-window");
         notification.add_button(&gettext("Stop"), "app.stop-recording");
 
@@ -213,6 +222,17 @@ impl Application {
         }
         if let Err(err) = WidgetExt::activate_action(&window, "win.toggle-record", None) {
             tracing::warn!("Failed to toggle record: {:?}", err);
+        }
+    }
+
+    /// Pauses or resumes the current recording.
+    pub fn toggle_pause(&self) {
+        let window = self.window();
+        if !window.is_recording() {
+            return;
+        }
+        if let Err(err) = WidgetExt::activate_action(&window, "win.toggle-pause", None) {
+            tracing::warn!("Failed to toggle pause: {:?}", err);
         }
     }
 
@@ -252,16 +272,18 @@ impl Application {
     }
 
     fn tray_state(&self) -> TrayState {
-        let is_recording = self
+        let window = self
             .active_window()
-            .and_then(|window| window.downcast::<Window>().ok())
-            .is_some_and(|window| window.is_recording());
+            .and_then(|window| window.downcast::<Window>().ok());
+        let is_recording = window.as_ref().is_some_and(|window| window.is_recording());
+        let is_paused = window.is_some_and(|window| window.is_paused());
         let is_gif = self
             .settings()
             .profile()
             .is_some_and(|profile| profile.uses_gifski());
         TrayState {
             is_recording,
+            is_paused,
             is_gif,
         }
     }
@@ -344,6 +366,7 @@ impl Application {
     fn handle_tray_command(&self, command: TrayCommand) {
         match command {
             TrayCommand::ToggleRecord => self.toggle_record(),
+            TrayCommand::TogglePause => self.toggle_pause(),
             TrayCommand::ShowWindow => self.window().present(),
             TrayCommand::SetOutputKind(kind) => window::set_output_kind(self.settings(), kind),
             TrayCommand::ShowPreferences => {
@@ -447,6 +470,11 @@ impl Application {
                 obj.record_area();
             })
             .build();
+        let toggle_pause_action = gio::ActionEntry::builder("toggle-pause")
+            .activate(|obj: &Self, _, _| {
+                obj.toggle_pause();
+            })
+            .build();
         let stop_recording_action = gio::ActionEntry::builder("stop-recording")
             .activate(|obj: &Self, _, _| {
                 if obj.window().is_recording() {
@@ -477,6 +505,7 @@ impl Application {
             show_window_action,
             toggle_record_action,
             record_area_action,
+            toggle_pause_action,
             stop_recording_action,
             quit_action,
             show_preferences_action,
@@ -493,7 +522,7 @@ impl Application {
         self.set_accels_for_action("win.show-pointer", &["<Control>p"]);
         self.set_accels_for_action("win.toggle-record", &["<Control>r"]);
         self.set_accels_for_action("win.show-history", &["<Control>h"]);
-        // self.set_accels_for_action("win.toggle-pause", &["<Control>k"]); // See issue #112 in GitHub repo
+        self.set_accels_for_action("win.toggle-pause", &["<Control>k"]);
         self.set_accels_for_action("win.cancel-record", &["<Control>c"]);
     }
 }

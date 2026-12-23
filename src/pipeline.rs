@@ -2,11 +2,16 @@ use anyhow::{Context, Ok, Result, bail, ensure};
 use gst::prelude::*;
 use gtk::graphene::Rect;
 
-use std::{os::unix::io::RawFd, path::PathBuf};
+use std::{
+    os::unix::io::RawFd,
+    path::PathBuf,
+    sync::atomic::{AtomicBool, Ordering},
+};
 
 use crate::{
     area_selector::SelectAreaData,
     device::{self, DeviceClass},
+    pause::PauseControl,
     profile::Profile,
     screencast_portal::Stream,
 };
@@ -25,6 +30,7 @@ pub struct PipelineBuilder {
     record_microphone: bool,
     select_area_data: Option<SelectAreaData>,
     sink: Option<gst::Element>,
+    pause_control: Option<PauseControl>,
 }
 
 impl PipelineBuilder {
@@ -45,6 +51,7 @@ impl PipelineBuilder {
             record_microphone: false,
             select_area_data: None,
             sink: None,
+            pause_control: None,
         }
     }
 
@@ -63,6 +70,12 @@ impl PipelineBuilder {
         self
     }
 
+    /// Lets `pause_control` pause the recording.
+    pub fn pause_control(&mut self, pause_control: PauseControl) -> &mut Self {
+        self.pause_control = Some(pause_control);
+        self
+    }
+
     /// Uses `sink` instead of a filesink writing to `file_path`.
     pub fn sink(&mut self, sink: gst::Element) -> &mut Self {
         self.sink = Some(sink);
@@ -71,7 +84,7 @@ impl PipelineBuilder {
 
     /// Builds the pipeline.
     ///
-    ///                   (If has select_area_data)
+    ///                   (If has select_area_data, otherwise a size lock)
     ///                        |             |
     ///                        v             v
     /// pipewiresrc-bin -> videoscale -> videocrop -> queue -> |
@@ -94,6 +107,9 @@ impl PipelineBuilder {
 
         let videosrc_bin = make_videosrc_bin(self.fd, &self.streams, self.framerate)
             .context("Failed to create videosrc bin")?;
+        if let Some(pause_control) = &self.pause_control {
+            pause_control.attach(&videosrc_bin.static_pad("src").unwrap());
+        }
         let videoenc_queue = gst::ElementFactory::make("queue")
             .name("snapgif-videoenc-queue")
             .build()?;
@@ -127,7 +143,14 @@ impl PipelineBuilder {
             videoscale.link_filtered(&videocrop, &videoscale_caps)?;
             videocrop.link(&videoenc_queue)?;
         } else {
-            videosrc_bin.link(&videoenc_queue)?;
+            // Recorded windows can be resized, which encoders can't handle.
+            let size_lock = make_size_lock(self.sink.is_none())?;
+            pipeline.add(&size_lock)?;
+            gst::Element::link_many([
+                videosrc_bin.upcast_ref(),
+                size_lock.upcast_ref(),
+                &videoenc_queue,
+            ])?;
         }
 
         let audioenc_queue = if self.record_desktop_audio || self.record_microphone {
@@ -146,6 +169,9 @@ impl PipelineBuilder {
                     .collect::<Result<Vec<_>>>()?,
             )
             .context("Failed to create audiosrc bin")?;
+            if let Some(pause_control) = &self.pause_control {
+                pause_control.attach(&audiosrc_bin.static_pad("src").unwrap());
+            }
             let audioenc_queue = gst::ElementFactory::make("queue")
                 .name("snapgif-audioenc-queue")
                 .build()?;
@@ -174,6 +200,56 @@ impl PipelineBuilder {
 
         Ok(pipeline)
     }
+}
+
+/// Creates a bin that keeps the size of the first frame for the whole stream.
+/// Later frames of other sizes are scaled to fit, with borders if needed.
+///
+/// Some encoders, e.g. x264enc, need an even size.
+fn make_size_lock(is_even: bool) -> Result<gst::Bin> {
+    let videoscale = gst::ElementFactory::make("videoscale")
+        .property("add-borders", true)
+        .build()?;
+    let capsfilter = gst::ElementFactory::make("capsfilter").build()?;
+
+    let bin = gst::Bin::builder().name("snapgif-size-lock-bin").build();
+    bin.add_many([&videoscale, &capsfilter])?;
+    videoscale.link(&capsfilter)?;
+
+    let sink_pad = videoscale.static_pad("sink").unwrap();
+    let is_locked = AtomicBool::new(false);
+    let capsfilter_weak = capsfilter.downgrade();
+    sink_pad.add_probe(gst::PadProbeType::EVENT_DOWNSTREAM, move |_, info| {
+        if let Some(event) = info.event()
+            && let gst::EventView::Caps(caps) = event.view()
+            && let Some(structure) = caps.caps().structure(0)
+            && let (Result::Ok(width), Result::Ok(height)) =
+                (structure.get::<i32>("width"), structure.get::<i32>("height"))
+            && let Some(capsfilter) = capsfilter_weak.upgrade()
+            && !is_locked.swap(true, Ordering::Relaxed)
+        {
+            let (width, height) = if is_even {
+                (round_to_even(width).max(2), round_to_even(height).max(2))
+            } else {
+                (width, height)
+            };
+            capsfilter.set_property(
+                "caps",
+                gst::Caps::builder("video/x-raw")
+                    .field("width", width)
+                    .field("height", height)
+                    .field("pixel-aspect-ratio", gst::Fraction::new(1, 1))
+                    .build(),
+            );
+        }
+        gst::PadProbeReturn::Ok
+    });
+
+    bin.add_pad(&gst::GhostPad::with_target(&sink_pad)?)?;
+    let src_pad = capsfilter.static_pad("src").unwrap();
+    bin.add_pad(&gst::GhostPad::with_target(&src_pad)?)?;
+
+    Ok(bin)
 }
 
 fn make_pipewiresrc(fd: RawFd, path: &str) -> Result<gst::Element> {
@@ -486,6 +562,62 @@ mod test {
     fn even_round_to_even_f32() {
         assert_even!(round_to_even_f32(300.0));
         assert_even!(round_to_even_f32(6.0));
+    }
+
+    #[test]
+    fn size_lock_keeps_first_size() {
+        gst::init().unwrap();
+
+        let caps = |width: i32, height: i32| {
+            gst::Caps::builder("video/x-raw")
+                .field("format", "RGBA")
+                .field("width", width)
+                .field("height", height)
+                .field("framerate", gst::Fraction::new(10, 1))
+                .build()
+        };
+        let appsrc = gst_app::AppSrc::builder()
+            .format(gst::Format::Time)
+            .caps(&caps(101, 60))
+            .build();
+        let size_lock = make_size_lock(true).unwrap();
+        let appsink = gst_app::AppSink::builder().sync(false).build();
+        let pipeline = gst::Pipeline::new();
+        pipeline
+            .add_many([
+                appsrc.upcast_ref::<gst::Element>(),
+                size_lock.upcast_ref(),
+                appsink.upcast_ref(),
+            ])
+            .unwrap();
+        gst::Element::link_many([
+            appsrc.upcast_ref::<gst::Element>(),
+            size_lock.upcast_ref(),
+            appsink.upcast_ref(),
+        ])
+        .unwrap();
+        pipeline.set_state(gst::State::Playing).unwrap();
+
+        for (index, (width, height)) in [(101, 60), (40, 90), (300, 200)].into_iter().enumerate() {
+            appsrc.set_caps(Some(&caps(width, height)));
+            let mut buffer = gst::Buffer::with_size((width * height * 4) as usize).unwrap();
+            buffer
+                .get_mut()
+                .unwrap()
+                .set_pts(gst::ClockTime::from_mseconds(index as u64 * 100));
+            appsrc.push_buffer(buffer).unwrap();
+        }
+        appsrc.end_of_stream().unwrap();
+
+        for _ in 0..3 {
+            let sample = appsink
+                .try_pull_sample(gst::ClockTime::from_seconds(10))
+                .expect("frame should pass the size lock");
+            let structure = sample.caps().unwrap().structure(0).unwrap();
+            assert_eq!(structure.get::<i32>("width").unwrap(), 100);
+            assert_eq!(structure.get::<i32>("height").unwrap(), 60);
+        }
+        pipeline.set_state(gst::State::Null).unwrap();
     }
 
     #[test]

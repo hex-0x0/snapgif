@@ -26,7 +26,6 @@ pub enum Feature {
     All,
     ExperimentalFormats,
     MultipleVideoSources,
-    WindowRecording,
 }
 
 impl Feature {
@@ -35,7 +34,6 @@ impl Feature {
             "all" | "1" => Some(Self::All),
             "experimental-formats" => Some(Self::ExperimentalFormats),
             "multiple-video-sources" => Some(Self::MultipleVideoSources),
-            "window-recording" => Some(Self::WindowRecording),
             _ => None,
         }
     }

@@ -30,6 +30,7 @@ mod cancelled;
 mod config;
 mod convert;
 mod history;
+mod pause;
 mod device;
 mod experimental;
 mod format;

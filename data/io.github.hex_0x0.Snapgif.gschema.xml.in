@@ -24,7 +24,7 @@
       <default>b""</default>
     </key>
     <key type="s" name="profile-id">
-      <default>"webm-vp8"</default>
+      <default>"gif"</default>
     </key>
     <key type="(ii)" name="framerate">
       <default>(30, 1)</default>
@@ -35,6 +35,11 @@
     </key>
     <key type="u" name="gif-max-width">
       <default>1280</default>
+    </key>
+    <!-- In MB (1,000,000 bytes), 0 for no limit -->
+    <key type="u" name="gif-max-size">
+      <range min="0" max="1000"/>
+      <default>0</default>
     </key>
     <key type="u" name="gif-framerate">
       <range min="1" max="50"/>
