@@ -390,11 +390,21 @@ mod imp {
                 .unwrap_or_else(|| (paintable.intrinsic_width(), paintable.intrinsic_height()));
             let scale_x = full_width as f32 / paintable_rect.width();
             let scale_y = full_height as f32 / paintable_rect.height();
-            let text = format!(
-                "{} × {}",
-                (selection_rect.width() * scale_x).round() as i32,
-                (selection_rect.height() * scale_y).round() as i32
-            );
+            let (width, height) = if self.label_size.get().is_some() {
+                // Round the edges like the editor's crop, so both agree.
+                let x = selection_rect.x() - paintable_rect.x();
+                let y = selection_rect.y() - paintable_rect.y();
+                (
+                    ((x + selection_rect.width()) * scale_x).round() - (x * scale_x).round(),
+                    ((y + selection_rect.height()) * scale_y).round() - (y * scale_y).round(),
+                )
+            } else {
+                (
+                    (selection_rect.width() * scale_x).round(),
+                    (selection_rect.height() * scale_y).round(),
+                )
+            };
+            let text = format!("{} × {}", width as i32, height as i32);
 
             let layout = obj.create_pango_layout(Some(&text));
             layout.set_alignment(pango::Alignment::Center);
