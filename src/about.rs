@@ -59,7 +59,7 @@ fn release_notes() -> &'static str {
     r#"<p>First release of snapgif, based on Kooha 2.3.2:</p>
     <ul>
       <li>GIFs are encoded with gifski: much smaller files and no more hanging while saving</li>
-      <li>Review and trim GIFs before saving</li>
+      <li>Edit GIFs: cut frames, crop, change the speed and limit the file size</li>
       <li>Convert video files to GIF</li>
       <li>Copy recordings to the clipboard from the notification</li>
       <li>Quick GIF/Video switch, auto-stop and hide-while-recording options</li>

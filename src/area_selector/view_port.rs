@@ -96,7 +96,7 @@ impl fmt::Debug for Selection {
 }
 
 impl Selection {
-    fn from_rect(x: f32, y: f32, width: f32, height: f32) -> Self {
+    pub fn from_rect(x: f32, y: f32, width: f32, height: f32) -> Self {
         Self {
             start_x: x,
             start_y: y,
@@ -182,6 +182,10 @@ mod imp {
         #[property(get, nullable)]
         pub(super) paintable_rect: Cell<Option<Rect>>,
 
+        pub(super) is_selection_disabled: Cell<bool>,
+        pub(super) upscales: Cell<bool>,
+        pub(super) label_size: Cell<Option<(i32, i32)>>,
+
         pub(super) selection_handles: Cell<Option<[Rect; 4]>>, // [top-left, top-right, bottom-right, bottom-left]
 
         pub(super) drag_start: Cell<Option<Point>>,
@@ -262,7 +266,10 @@ mod imp {
             let paintable_ratio = paintable.intrinsic_aspect_ratio();
 
             let (rel_paintable_width, rel_paintable_height) =
-                if width >= paintable_width && height >= paintable_height {
+                if !self.upscales.get()
+                    && width >= paintable_width
+                    && height >= paintable_height
+                {
                     (paintable_width, paintable_height)
                 } else if paintable_ratio > ratio {
                     (width, width / paintable_ratio)
@@ -377,8 +384,12 @@ mod imp {
                 return;
             }
 
-            let scale_x = paintable.intrinsic_width() as f32 / paintable_rect.width();
-            let scale_y = paintable.intrinsic_height() as f32 / paintable_rect.height();
+            let (full_width, full_height) = self
+                .label_size
+                .get()
+                .unwrap_or_else(|| (paintable.intrinsic_width(), paintable.intrinsic_height()));
+            let scale_x = full_width as f32 / paintable_rect.width();
+            let scale_y = full_height as f32 / paintable_rect.height();
             let text = format!(
                 "{} × {}",
                 (selection_rect.width() * scale_x).round() as i32,
@@ -422,6 +433,11 @@ mod imp {
                 return;
             }
 
+            let size = |paintable: Option<&gdk::Paintable>| {
+                paintable.map(|p| (p.intrinsic_width(), p.intrinsic_height()))
+            };
+            let is_same_size = size(paintable.as_ref()) == size(self.paintable.borrow().as_ref());
+
             let mut handler_ids = self.handler_ids.borrow_mut();
 
             if let Some(previous_paintable) = self.paintable.replace(paintable.clone()) {
@@ -447,10 +463,14 @@ mod imp {
                 )));
             }
 
-            self.paintable_rect.set(None);
-            obj.notify_paintable_rect();
-
-            obj.queue_resize();
+            if is_same_size {
+                // Keep the layout and selection, e.g. between video frames.
+                obj.queue_draw();
+            } else {
+                self.paintable_rect.set(None);
+                obj.notify_paintable_rect();
+                obj.queue_resize();
+            }
             obj.notify_paintable();
         }
 
@@ -480,6 +500,25 @@ impl ViewPort {
         glib::Object::new()
     }
 
+    /// Whether the user can select an area. Enabled by default.
+    pub fn set_selection_enabled(&self, is_enabled: bool) {
+        self.imp().is_selection_disabled.set(!is_enabled);
+        self.set_cursor(CursorType::Default);
+    }
+
+    /// Whether to fill the available space with small pictures.
+    pub fn set_upscales(&self, upscales: bool) {
+        self.imp().upscales.set(upscales);
+        self.queue_resize();
+    }
+
+    /// The size the picture stands for in the selection size label, if it isn't
+    /// its own size.
+    pub fn set_label_size(&self, size: Option<(i32, i32)>) {
+        self.imp().label_size.set(size);
+        self.queue_draw();
+    }
+
     fn set_cursor(&self, cursor_type: CursorType) {
         if self
             .cursor()
@@ -495,7 +534,7 @@ impl ViewPort {
     fn compute_cursor_type(&self, position: Point) -> CursorType {
         let imp = self.imp();
 
-        if self.paintable().is_none() {
+        if self.paintable().is_none() || imp.is_selection_disabled.get() {
             return CursorType::Default;
         };
 
@@ -622,6 +661,10 @@ impl ViewPort {
 
     #[template_callback]
     fn drag_begin(&self, x: f64, y: f64) {
+        if self.imp().is_selection_disabled.get() {
+            return;
+        }
+
         tracing::trace!("Drag begin at ({}, {})", x, y);
 
         let Some(paintable_rect) = self.paintable_rect() else {
@@ -697,6 +740,10 @@ impl ViewPort {
 
     #[template_callback]
     fn drag_update(&self, _dx: f64, _dy: f64) {
+        if self.imp().is_selection_disabled.get() {
+            return;
+        }
+
         let Some(paintable_rect) = self.paintable_rect() else {
             return;
         };
@@ -852,6 +899,10 @@ impl ViewPort {
 
     #[template_callback]
     fn drag_end(&self, dx: f64, dy: f64) {
+        if self.imp().is_selection_disabled.get() {
+            return;
+        }
+
         tracing::trace!("Drag end offset ({}, {})", dx, dy);
 
         let Some(paintable_rect) = self.paintable_rect() else {

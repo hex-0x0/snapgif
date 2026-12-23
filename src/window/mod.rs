@@ -18,6 +18,7 @@ use crate::{
     convert,
     config::PROFILE,
     format,
+    gif_editor::{self, EditorMode, EditorOutcome},
     help::ContextWithHelp,
     history,
     i18n::gettext_f,
@@ -25,7 +26,6 @@ use crate::{
     profile::Profile,
     recording::{NoProfileError, Recording, RecordingState},
     settings::{CaptureMode, Settings},
-    trim_dialog::{self, ReviewOutcome},
 };
 
 mod imp {
@@ -432,19 +432,37 @@ impl Window {
 
     /// Lets the user review the GIF if `review`, then notifies about the file.
     async fn finish_output(&self, file: &gio::File, duration: gst::ClockTime, review: bool) {
-        let duration = if review {
-            match trim_dialog::review(self, file).await {
-                Ok(ReviewOutcome::Saved { duration }) => duration,
-                Ok(ReviewOutcome::Discarded) => return,
+        let mut duration = duration;
+        let mut needs_fitting = file
+            .path()
+            .is_some_and(|path| path.extension().is_some_and(|ext| ext == "gif"));
+
+        if review {
+            match gif_editor::edit(self, file, EditorMode::Review).await {
+                Ok(EditorOutcome::Saved {
+                    duration: new_duration,
+                    is_size_handled,
+                }) => {
+                    duration = new_duration;
+                    needs_fitting = !is_size_handled;
+                }
+                Ok(EditorOutcome::Discarded) => return,
+                Ok(EditorOutcome::Cancelled) => {}
                 Err(err) => {
                     tracing::error!("Failed to review GIF: {:?}", err);
-                    self.present_recording_error_dialog(&err.context(gettext("Failed to trim GIF")));
-                    duration
+                    self.present_recording_error_dialog(
+                        &err.context(gettext("Failed to edit GIF")),
+                    );
                 }
             }
-        } else {
-            duration
-        };
+        }
+
+        if needs_fitting && let Err(err) = gif_editor::fit_to_max_size(self, file).await {
+            tracing::error!("Failed to fit GIF: {:?}", err);
+            self.present_recording_error_dialog(
+                &err.context(gettext("Failed to reduce the file size")),
+            );
+        }
 
         let app = Application::get();
         app.send_record_success_notification(file, duration).await;

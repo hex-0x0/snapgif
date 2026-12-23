@@ -67,6 +67,8 @@ mod imp {
         #[template_child]
         pub(super) review_gif_row: TemplateChild<adw::SwitchRow>,
         #[template_child]
+        pub(super) gif_max_size_row: TemplateChild<adw::SpinRow>,
+        #[template_child]
         pub(super) gif_quality_row: TemplateChild<adw::SpinRow>,
         #[template_child]
         pub(super) gif_max_width_row: TemplateChild<adw::SpinRow>,
@@ -117,6 +119,9 @@ mod imp {
             let settings = obj.settings();
             settings
                 .bind_record_delay(&self.delay_row.get(), "value")
+                .build();
+            settings
+                .bind_gif_max_size(&self.gif_max_size_row.get(), "value")
                 .build();
             settings
                 .bind_gif_quality(&self.gif_quality_row.get(), "value")

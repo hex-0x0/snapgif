@@ -129,4 +129,54 @@ mod tests {
         control.resume(secs(9));
         assert_eq!(control.map(secs(9)), Some(secs(7)));
     }
+
+    #[test]
+    fn pauses_live_pipeline() {
+        gst::init().unwrap();
+
+        let pipeline = gst::parse::launch(
+            "videotestsrc is-live=true ! video/x-raw,width=32,height=32,framerate=50/1 \
+             ! identity name=identity ! appsink name=sink sync=false",
+        )
+        .unwrap()
+        .downcast::<gst::Pipeline>()
+        .unwrap();
+        let control = PauseControl::default();
+        control.attach(
+            &pipeline
+                .by_name("identity")
+                .unwrap()
+                .static_pad("src")
+                .unwrap(),
+        );
+        let sink = pipeline
+            .by_name("sink")
+            .unwrap()
+            .downcast::<gst_app::AppSink>()
+            .unwrap();
+        pipeline.set_state(gst::State::Playing).unwrap();
+
+        let pull_pts = || {
+            sink.try_pull_sample(secs(5))
+                .and_then(|sample| sample.buffer()?.pts())
+                .expect("pipeline should produce frames")
+        };
+        let now = || pipeline.current_running_time().unwrap();
+        let mut pts = vec![pull_pts()];
+
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        control.pause(now());
+        std::thread::sleep(std::time::Duration::from_millis(600));
+        control.resume(now());
+        while pts.last().unwrap().mseconds() < 500 {
+            pts.push(pull_pts());
+        }
+        pipeline.set_state(gst::State::Null).unwrap();
+
+        for pair in pts.windows(2) {
+            assert!(pair[1] >= pair[0]);
+            // At most about two frames apart instead of the 600 ms pause.
+            assert!((pair[1] - pair[0]).mseconds() <= 60, "{pair:?}");
+        }
+    }
 }

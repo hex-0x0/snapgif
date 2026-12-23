@@ -34,6 +34,8 @@ mod pause;
 mod device;
 mod experimental;
 mod format;
+mod gif_edit;
+mod gif_editor;
 mod gif_encoder;
 mod help;
 mod i18n;
@@ -46,7 +48,6 @@ mod screencast_portal;
 mod settings;
 mod timer;
 mod tray;
-mod trim_dialog;
 mod window;
 
 use gettextrs::{LocaleCategory, gettext};

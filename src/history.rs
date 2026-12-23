@@ -1,5 +1,5 @@
 //! A window listing the GIFs and videos in the saving location, with actions
-//! to open, copy, trim and trash them.
+//! to open, copy, edit and trash them.
 
 use std::{
     cell::{Cell, RefCell},
@@ -18,9 +18,9 @@ use gtk::{
 };
 
 use crate::{
-    Application,
+    Application, gif_edit,
+    gif_editor::{self, EditorMode, EditorOutcome},
     i18n::{gettext_f, ngettext_f},
-    trim_dialog::{self, ReviewOutcome},
 };
 
 const GIF_EXTENSIONS: &[&str] = &["gif"];
@@ -313,7 +313,7 @@ impl History {
         for entry in entries.into_iter().filter(|e| e.is_gif) {
             let path = entry.path.clone();
             let decoded = gio::spawn_blocking(move || {
-                trim_dialog::decode_thumbnail(&path, THUMBNAIL_MAX_PIXELS)
+                gif_edit::decode_thumbnail(&path, THUMBNAIL_MAX_PIXELS)
             })
             .await;
             if self.generation.get() != generation {
@@ -393,7 +393,7 @@ impl History {
         main_section.append(Some(&gettext("_Open")), Some("item.open"));
         main_section.append(Some(&gettext("Show in _Files")), Some("item.show-in-files"));
         if entry.is_gif {
-            main_section.append(Some(&gettext("_Trim…")), Some("item.trim"));
+            main_section.append(Some(&gettext("_Edit…")), Some("item.edit"));
         }
         menu.append_section(None, &main_section);
         let trash_section = gio::Menu::new();
@@ -423,7 +423,7 @@ impl History {
         add_action("open", Self::open);
         add_action("show-in-files", Self::show_in_files);
         add_action("copy", Self::copy);
-        add_action("trim", Self::trim);
+        add_action("edit", Self::edit);
         add_action("trash", Self::trash);
         row.insert_action_group("item", Some(&actions));
 
@@ -521,16 +521,16 @@ impl History {
         }
     }
 
-    fn trim(&self, entry: &Entry) {
+    fn edit(&self, entry: &Entry) {
         let this = self.clone();
         let entry = entry.clone();
         glib::spawn_future_local(async move {
-            match trim_dialog::review(&this.window, &entry.file()).await {
-                Ok(ReviewOutcome::Saved { .. }) => {}
-                Ok(ReviewOutcome::Discarded) => this.toast(&gettext("Moved to Trash")),
+            match gif_editor::edit(&this.window, &entry.file(), EditorMode::Edit).await {
+                Ok(EditorOutcome::Saved { .. }) => this.toast(&gettext("GIF saved")),
+                Ok(EditorOutcome::Discarded | EditorOutcome::Cancelled) => return,
                 Err(err) => {
-                    tracing::error!("Failed to trim GIF: {:?}", err);
-                    this.toast(&gettext("Failed to trim GIF"));
+                    tracing::error!("Failed to edit GIF: {:?}", err);
+                    this.toast(&gettext("Failed to edit GIF"));
                 }
             }
             this.reload();

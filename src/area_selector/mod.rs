@@ -17,8 +17,7 @@ use std::{
     sync::atomic::{AtomicBool, Ordering},
 };
 
-pub use self::view_port::Selection;
-use self::view_port::ViewPort;
+pub use self::view_port::{Selection, ViewPort};
 use crate::{application::Application, cancelled::Cancelled, pipeline, screencast_portal::Stream};
 
 const PREVIEW_FRAMERATE: gst::Fraction = gst::Fraction::from_integer(60);
