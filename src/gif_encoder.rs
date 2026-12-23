@@ -68,7 +68,8 @@ impl GifEncoder {
     pub fn new(path: &Path, quality: u32, max_width: u32) -> Result<Self> {
         let settings = gifski::Settings {
             quality: quality.clamp(1, 100) as u8,
-            width: (max_width > 0).then_some(max_width),
+            // Without a width, gifski halves large GIFs.
+            width: Some(if max_width > 0 { max_width } else { u16::MAX.into() }),
             ..Default::default()
         };
 

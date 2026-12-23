@@ -17,6 +17,7 @@ use crate::config::APP_ID;
 #[derive(Debug, Clone, Copy)]
 pub enum TrayCommand {
     ToggleRecord,
+    RecordLastArea,
     TogglePause,
     ShowWindow,
     SetOutputKind(&'static str),
@@ -75,6 +76,13 @@ impl ksni::Tray for SnapgifTray {
             StandardItem {
                 label: record_label,
                 activate: Box::new(|tray: &mut Self| tray.send(TrayCommand::ToggleRecord)),
+                ..Default::default()
+            }
+            .into(),
+            StandardItem {
+                label: gettext("Record Last Area"),
+                visible: !self.state.is_recording,
+                activate: Box::new(|tray: &mut Self| tray.send(TrayCommand::RecordLastArea)),
                 ..Default::default()
             }
             .into(),

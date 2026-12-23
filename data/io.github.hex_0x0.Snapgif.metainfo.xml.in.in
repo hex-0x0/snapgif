@@ -12,8 +12,10 @@
     <p>Pick a monitor, window or area, hit record, and get a small, high-quality GIF ready to paste.</p>
     <ul>
       <li>High-quality, small GIFs encoded with gifski</li>
-      <li>Edit GIFs: cut frames, crop, change the speed and limit the file size</li>
-      <li>Convert existing video files to GIF</li>
+      <li>Edit GIFs: cut frames, crop, add text, resize, reverse, change the speed and limit the file size</li>
+      <li>Save as animated WebP, or save a single frame as PNG</li>
+      <li>Trim video files and convert them to GIF, one or several at once</li>
+      <li>Record the last area again, or pick an exact size or shape</li>
       <li>Copy the result to the clipboard from the notification</li>
       <li>Optional top bar icon and a shortcut command for quick recording</li>
       <li>Also records WebM, MP4 and Matroska video with audio</li>
@@ -30,8 +32,11 @@
         <p>First release of snapgif, based on Kooha 2.3.2:</p>
         <ul>
           <li>GIFs are encoded with gifski: much smaller files and no more hanging while saving</li>
-          <li>Edit GIFs: cut frames, crop, change the speed and limit the file size</li>
-          <li>Convert video files to GIF</li>
+          <li>Edit GIFs: cut frames, crop, add text, resize, reverse, change the speed and limit the file size</li>
+          <li>Save as animated WebP, or save a single frame as PNG</li>
+          <li>Trim video files and convert them to GIF, one or several at once</li>
+          <li>Record the last area again, or pick an exact size or shape</li>
+          <li>History of all recordings, with renaming and trashing several at once</li>
           <li>Copy recordings to the clipboard from the notification</li>
           <li>Quick GIF/Video switch, auto-stop and hide-while-recording options</li>
           <li>Optional top bar icon and keyboard shortcut command</li>

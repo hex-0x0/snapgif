@@ -8,6 +8,7 @@ data/resources/ui/window.ui
 src/about.rs
 src/application.rs
 src/device.rs
+src/captions.rs
 src/gif_editor.rs
 src/history.rs
 src/format.rs
@@ -15,4 +16,5 @@ src/main.rs
 src/preferences_dialog.rs
 src/recording.rs
 src/settings.rs
+src/video_trimmer.rs
 src/window/mod.rs

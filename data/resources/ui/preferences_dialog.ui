@@ -58,6 +58,12 @@
               </object>
             </child>
             <child>
+              <object class="AdwSwitchRow" id="copy_row">
+                <property name="title" translatable="yes">Copy Automatically</property>
+                <property name="subtitle" translatable="yes">Copy new recordings to the clipboard</property>
+              </object>
+            </child>
+            <child>
               <object class="AdwSwitchRow" id="hide_window_row">
                 <property name="title" translatable="yes">Hide Window While Recording</property>
                 <property name="subtitle" translatable="yes">Stop the recording from the notification</property>

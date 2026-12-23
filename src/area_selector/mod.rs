@@ -3,6 +3,7 @@ mod view_port;
 use adw::{prelude::*, subclass::prelude::*};
 use anyhow::{Context, Result};
 use futures_channel::oneshot::{self, Sender};
+use gettextrs::gettext;
 use gst::prelude::*;
 use gst_video::prelude::*;
 use gtk::{
@@ -12,7 +13,7 @@ use gtk::{
 };
 
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     os::unix::prelude::RawFd,
     sync::atomic::{AtomicBool, Ordering},
 };
@@ -32,6 +33,55 @@ const HIDE_SETTLE_DELAY: std::time::Duration = std::time::Duration::from_millis(
 // It is not much of a problem if we get this wrong since the header bar height is not used for
 // anything important aside from the window size calculation.
 const ASSUMED_HEADER_BAR_HEIGHT: f64 = 46.0;
+
+/// Choices for the shape of the selection.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Shape {
+    Free,
+    /// Width and height relative to each other.
+    Ratio(u16, u16),
+    /// In pixels of the screen.
+    Size(u16, u16),
+}
+
+const SHAPES: &[Shape] = &[
+    Shape::Free,
+    Shape::Ratio(16, 9),
+    Shape::Ratio(4, 3),
+    Shape::Ratio(1, 1),
+    Shape::Ratio(9, 16),
+    Shape::Size(1920, 1080),
+    Shape::Size(1280, 720),
+    Shape::Size(854, 480),
+    Shape::Size(640, 480),
+    Shape::Size(480, 480),
+];
+/// Size of a typed selection if there was none before.
+const DEFAULT_SIZE: (f32, f32) = (640.0, 480.0);
+
+/// The last recorded area in pixels of the screen.
+#[derive(Debug, Clone, PartialEq, glib::Variant)]
+pub struct LastArea {
+    rect: (i32, i32, i32, i32),
+    stream_size: (i32, i32),
+}
+
+impl LastArea {
+    /// The area as a selection if it is for a screen of `stream_size`.
+    fn selection_for(&self, stream_size: (i32, i32)) -> Option<Selection> {
+        let (x, y, width, height) = self.rect;
+        let is_valid = self.stream_size == stream_size
+            && x >= 0
+            && y >= 0
+            && width > 0
+            && height > 0
+            && x + width <= stream_size.0
+            && y + height <= stream_size.1;
+        is_valid.then(|| {
+            Selection::from_rect(x as f32, y as f32, width as f32, height as f32)
+        })
+    }
+}
 
 #[derive(Debug)]
 pub struct SelectAreaData {
@@ -84,6 +134,17 @@ mod imp {
         pub(super) loading: TemplateChild<gtk::Box>,
         #[template_child]
         pub(super) view_port: TemplateChild<ViewPort>,
+        #[template_child]
+        pub(super) shape_drop_down: TemplateChild<gtk::DropDown>,
+        #[template_child]
+        pub(super) width_button: TemplateChild<gtk::SpinButton>,
+        #[template_child]
+        pub(super) height_button: TemplateChild<gtk::SpinButton>,
+
+        /// Whether the size fields are showing the selection, not changing it.
+        pub(super) is_updating_size: Cell<bool>,
+        /// Whether the selection is changing because of the size fields.
+        pub(super) is_typing_size: Cell<bool>,
 
         pub(super) pipeline: OnceCell<gst::Pipeline>,
         pub(super) stream_size: OnceCell<(i32, i32)>,
@@ -161,6 +222,7 @@ mod imp {
                 }
             ));
 
+            obj.setup_size_controls();
             obj.update_selection_ui();
         }
 
@@ -195,10 +257,13 @@ glib::wrapper! {
 }
 
 impl AreaSelector {
+    /// Lets the user select an area. If `repeats_last_area`, uses the one from
+    /// the last recording without asking, if it still fits the screen.
     pub async fn select(
         fd: RawFd,
         streams: &[Stream],
         parent: &impl IsA<gtk::Window>,
+        repeats_last_area: bool,
     ) -> Result<SelectAreaData> {
         let this: Self = glib::Object::builder()
             .property("transient-for", parent)
@@ -309,9 +374,27 @@ impl AreaSelector {
 
         let texture = texture_from_sample(&sample).context("Failed to capture preview frame")?;
         let (stream_width, stream_height) = (texture.width(), texture.height());
+
+        let app = Application::get();
+        let settings = app.settings();
+        if repeats_last_area
+            && let Some(selection) = settings
+                .last_area()
+                .selection_for((stream_width, stream_height))
+        {
+            parent.set_visible(false);
+            return Ok(SelectAreaData {
+                selection,
+                paintable_rect: Rect::new(0.0, 0.0, stream_width as f32, stream_height as f32),
+                stream_size: (stream_width, stream_height),
+            });
+        }
+
         imp.view_port.set_paintable(Some(texture.upcast::<gdk::Paintable>()));
         imp.stream_size.set((stream_width, stream_height)).unwrap();
         this.update_selection_ui();
+        imp.width_button.set_range(1.0, stream_width as f64);
+        imp.height_button.set_range(1.0, stream_height as f64);
 
         this.present();
         // The selector has focus now, so the main window can go away for real.
@@ -342,11 +425,128 @@ impl AreaSelector {
         // Wait for user response
         result_rx.await.unwrap()?;
 
+        if let Some((x, y, width, height)) = this.selection_in_stream() {
+            let (x, y) = (x.round() as i32, y.round() as i32);
+            settings.set_last_area(LastArea {
+                rect: (
+                    x,
+                    y,
+                    (width.round() as i32).min(stream_width - x),
+                    (height.round() as i32).min(stream_height - y),
+                ),
+                stream_size: (stream_width, stream_height),
+            });
+        }
+
         Ok(SelectAreaData {
             selection: imp.view_port.selection().unwrap(),
             paintable_rect: imp.view_port.paintable_rect().unwrap(),
             stream_size: (stream_width, stream_height),
         })
+    }
+
+    fn setup_size_controls(&self) {
+        let imp = self.imp();
+
+        let labels = SHAPES
+            .iter()
+            .map(|shape| match shape {
+                Shape::Free => gettext("Free Size"),
+                Shape::Ratio(width, height) => format!("{width}:{height}"),
+                Shape::Size(width, height) => format!("{width} × {height}"),
+            })
+            .collect::<Vec<_>>();
+        imp.shape_drop_down.set_model(Some(&gtk::StringList::new(
+            &labels.iter().map(String::as_str).collect::<Vec<_>>(),
+        )));
+        imp.shape_drop_down.connect_selected_notify(clone!(
+            #[weak(rename_to = obj)]
+            self,
+            move |drop_down| {
+                let view_port = &obj.imp().view_port;
+                match SHAPES[drop_down.selected() as usize] {
+                    Shape::Free => view_port.set_aspect_ratio(None),
+                    Shape::Ratio(width, height) => {
+                        view_port.set_aspect_ratio(Some(width as f32 / height as f32));
+                    }
+                    Shape::Size(width, height) => {
+                        view_port.set_aspect_ratio(None);
+                        obj.resize_selection(Some(width as f32), Some(height as f32));
+                    }
+                }
+            }
+        ));
+
+        imp.width_button.connect_value_changed(clone!(
+            #[weak(rename_to = obj)]
+            self,
+            move |button| obj.handle_typed_size(Some(button.value() as f32), None)
+        ));
+        imp.height_button.connect_value_changed(clone!(
+            #[weak(rename_to = obj)]
+            self,
+            move |button| obj.handle_typed_size(None, Some(button.value() as f32))
+        ));
+    }
+
+    fn handle_typed_size(&self, width: Option<f32>, height: Option<f32>) {
+        let imp = self.imp();
+        if imp.is_updating_size.get() {
+            return;
+        }
+        let (width, height) = match SHAPES[imp.shape_drop_down.selected() as usize] {
+            Shape::Ratio(x, y) => {
+                let ratio = x as f32 / y as f32;
+                (
+                    width.or_else(|| height.map(|height| height * ratio)),
+                    height.or_else(|| width.map(|width| width / ratio)),
+                )
+            }
+            Shape::Free | Shape::Size(..) => (width, height),
+        };
+        imp.is_typing_size.set(true);
+        self.resize_selection(width, height);
+        imp.is_typing_size.set(false);
+    }
+
+    /// Changes the size of the selection to pixels of the screen, or creates
+    /// one in the middle.
+    fn resize_selection(&self, width: Option<f32>, height: Option<f32>) {
+        let imp = self.imp();
+        let (Some(stream_size), Some(paintable_rect)) =
+            (imp.stream_size.get(), imp.view_port.paintable_rect())
+        else {
+            return;
+        };
+        let (x, y, width, height) = resized_area(
+            self.selection_in_stream(),
+            (width, height),
+            (stream_size.0 as f32, stream_size.1 as f32),
+        );
+        let scale_x = paintable_rect.width() / stream_size.0 as f32;
+        let scale_y = paintable_rect.height() / stream_size.1 as f32;
+        imp.view_port.set_selection(Some(Selection::from_rect(
+            paintable_rect.x() + x * scale_x,
+            paintable_rect.y() + y * scale_y,
+            width * scale_x,
+            height * scale_y,
+        )));
+    }
+
+    /// Position and size of the selection in pixels of the screen.
+    fn selection_in_stream(&self) -> Option<(f32, f32, f32, f32)> {
+        let imp = self.imp();
+        let stream_size = imp.stream_size.get()?;
+        let paintable_rect = imp.view_port.paintable_rect()?;
+        let rect = imp.view_port.selection()?.rect();
+        let scale_x = stream_size.0 as f32 / paintable_rect.width();
+        let scale_y = stream_size.1 as f32 / paintable_rect.height();
+        Some((
+            (rect.x() - paintable_rect.x()) * scale_x,
+            (rect.y() - paintable_rect.y()) * scale_y,
+            rect.width() * scale_x,
+            rect.height() * scale_y,
+        ))
     }
 
     fn selection_context(&self) -> Option<SelectionContext> {
@@ -493,31 +693,49 @@ impl AreaSelector {
         self.action_set_enabled("area-selector.reset", selection.is_some());
         self.action_set_enabled("area-selector.done", selection.is_some());
 
-        if selection.is_some() {
+        if selection.is_some() && !imp.is_typing_size.get() {
             imp.done_button.grab_focus();
         }
 
-        let (Some(stream_size), Some(selection)) = (imp.stream_size.get(), selection) else {
+        let Some((_, _, width, height)) = self.selection_in_stream() else {
             imp.window_title.set_subtitle("");
             return;
         };
 
-        let Some(paintable_rect) = view_port.paintable_rect() else {
-            imp.window_title.set_subtitle("");
-            return;
-        };
-
-        let (stream_width, stream_height) = stream_size;
-        let scale_factor_h = *stream_width as f32 / paintable_rect.width();
-        let scale_factor_v = *stream_height as f32 / paintable_rect.height();
-
-        let selection_rect_scaled = selection.rect().scale(scale_factor_h, scale_factor_v);
         imp.window_title.set_subtitle(&format!(
-            "{}×{} px",
-            selection_rect_scaled.width().round() as i32,
-            selection_rect_scaled.height().round() as i32,
+            "{}×{} px",
+            width.round() as i32,
+            height.round() as i32,
         ));
+        imp.is_updating_size.set(true);
+        imp.width_button.set_value(width.round() as f64);
+        imp.height_button.set_value(height.round() as f64);
+        imp.is_updating_size.set(false);
     }
+}
+
+/// Gives an area another size, keeping its position if there is enough room.
+fn resized_area(
+    area: Option<(f32, f32, f32, f32)>,
+    (width, height): (Option<f32>, Option<f32>),
+    (stream_width, stream_height): (f32, f32),
+) -> (f32, f32, f32, f32) {
+    let current_size = area.map_or(DEFAULT_SIZE, |(_, _, width, height)| (width, height));
+    let width = width.unwrap_or(current_size.0).clamp(1.0, stream_width);
+    let height = height.unwrap_or(current_size.1).clamp(1.0, stream_height);
+    let (x, y) = area.map_or(
+        (
+            ((stream_width - width) / 2.0).floor(),
+            ((stream_height - height) / 2.0).floor(),
+        ),
+        |(x, y, _, _)| (x, y),
+    );
+    (
+        x.clamp(0.0, stream_width - width),
+        y.clamp(0.0, stream_height - height),
+        width,
+        height,
+    )
 }
 
 #[cfg(test)]
@@ -534,6 +752,47 @@ mod tests {
         let original = SelectionContext::new(Rect::new(1.0, 2.0, 3.0, 4.0), (5, 6));
         let converted = original.to_variant().get::<SelectionContext>().unwrap();
         assert_eq!(original, converted);
+    }
+
+    #[test]
+    fn last_area_only_fits_same_screen() {
+        assert_eq!(LastArea::static_variant_type().as_str(), "((iiii)(ii))");
+        let area = |rect| LastArea {
+            rect,
+            stream_size: (1920, 1080),
+        };
+        let last = area((10, 20, 300, 200));
+        assert_eq!(
+            last.selection_for((1920, 1080)),
+            Some(Selection::from_rect(10.0, 20.0, 300.0, 200.0))
+        );
+        assert_eq!(last.selection_for((2560, 1440)), None);
+        assert_eq!(area((0, 0, 0, 0)).selection_for((1920, 1080)), None);
+        assert_eq!(area((1800, 0, 200, 9)).selection_for((1920, 1080)), None);
+    }
+
+    #[test]
+    fn resizes_area_inside_of_screen() {
+        let screen = (1920.0, 1080.0);
+        let run = |area, size| resized_area(area, size, screen);
+        // Keeps the position, or moves if there isn't enough room.
+        assert_eq!(
+            run(Some((100.0, 50.0, 10.0, 10.0)), (Some(640.0), None)),
+            (100.0, 50.0, 640.0, 10.0)
+        );
+        assert_eq!(
+            run(Some((1800.0, 1000.0, 10.0, 10.0)), (Some(640.0), Some(480.0))),
+            (1280.0, 600.0, 640.0, 480.0)
+        );
+        // In the middle if there was none.
+        assert_eq!(
+            run(None, (Some(1280.0), Some(720.0))),
+            (320.0, 180.0, 1280.0, 720.0)
+        );
+        assert_eq!(
+            run(None, (Some(4000.0), Some(4000.0))),
+            (0.0, 0.0, 1920.0, 1080.0)
+        );
     }
 }
 

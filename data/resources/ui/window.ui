@@ -388,6 +388,10 @@
   <menu id="primary_menu">
     <section>
       <item>
+        <attribute name="label" translatable="yes">_Record Last Area</attribute>
+        <attribute name="action">app.record-last-area</attribute>
+      </item>
+      <item>
         <attribute name="label" translatable="yes">_History</attribute>
         <attribute name="action">win.show-history</attribute>
       </item>

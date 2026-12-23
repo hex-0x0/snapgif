@@ -171,6 +171,7 @@ impl Recording {
         settings: &Settings,
     ) -> Result<()> {
         let imp = self.imp();
+        let repeats_last_area = Application::get().take_repeats_last_area();
         let profile = settings.profile().context(NoProfileError)?;
 
         // Setup screencast session
@@ -231,7 +232,13 @@ impl Recording {
 
         // Select area
         if settings.capture_mode() == CaptureMode::Selection {
-            let data = AreaSelector::select(raw_fd, &streams, &Application::get().window()).await?;
+            let data = AreaSelector::select(
+                raw_fd,
+                &streams,
+                &Application::get().window(),
+                repeats_last_area,
+            )
+            .await?;
             pipeline_builder.select_area_data(data);
         }
 

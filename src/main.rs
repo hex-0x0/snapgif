@@ -27,6 +27,7 @@ mod about;
 mod application;
 mod area_selector;
 mod cancelled;
+mod captions;
 mod config;
 mod convert;
 mod history;
@@ -48,6 +49,7 @@ mod screencast_portal;
 mod settings;
 mod timer;
 mod tray;
+mod video_trimmer;
 mod window;
 
 use gettextrs::{LocaleCategory, gettext};

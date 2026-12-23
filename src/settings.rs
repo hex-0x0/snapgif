@@ -11,7 +11,7 @@ use gsettings_macro::gen_settings;
 use gtk::{gio, glib};
 
 use crate::{
-    area_selector::{Selection, SelectionContext},
+    area_selector::{LastArea, Selection, SelectionContext},
     config::APP_ID,
     profile::Profile,
 };
@@ -23,6 +23,7 @@ use crate::{
     arg_type = "SelectionContext",
     ret_type = "SelectionContext"
 )]
+#[gen_settings_define(key_name = "last-area", arg_type = "LastArea", ret_type = "LastArea")]
 #[gen_settings_skip(key_name = "saving-location")]
 #[gen_settings_skip(key_name = "framerate")]
 #[gen_settings_skip(key_name = "record-delay")]

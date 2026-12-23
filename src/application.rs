@@ -25,6 +25,7 @@ mod imp {
         pub(super) settings: OnceCell<Settings>,
         pub(super) tray: RefCell<Option<(Tray, gio::ApplicationHoldGuard)>>,
         pub(super) is_tray_spawning: Cell<bool>,
+        pub(super) repeats_last_area: Cell<bool>,
     }
 
     #[glib::object_subclass]
@@ -55,13 +56,16 @@ mod imp {
             &self,
             options: &glib::VariantDict,
         ) -> std::ops::ControlFlow<glib::ExitCode> {
-            if options.contains("record-area") {
+            let action_name = ["record-area", "record-last-area"]
+                .into_iter()
+                .find(|name| options.contains(name));
+            if let Some(action_name) = action_name {
                 let obj = self.obj();
                 if let Err(err) = obj.register(gio::Cancellable::NONE) {
                     tracing::error!("Failed to register application: {:?}", err);
                     return std::ops::ControlFlow::Break(glib::ExitCode::FAILURE);
                 }
-                gio::prelude::ActionGroupExt::activate_action(&*obj, "record-area", None);
+                gio::prelude::ActionGroupExt::activate_action(&*obj, action_name, None);
                 if obj.is_remote() {
                     return std::ops::ControlFlow::Break(glib::ExitCode::SUCCESS);
                 }
@@ -113,6 +117,14 @@ impl Application {
             glib::OptionFlags::NONE,
             glib::OptionArg::None,
             "Select an area and start recording it, or stop the current recording",
+            None,
+        );
+        app.add_main_option(
+            "record-last-area",
+            glib::Char::from(b'l'),
+            glib::OptionFlags::NONE,
+            glib::OptionArg::None,
+            "Record the same area as last time, or stop the current recording",
             None,
         );
         app
@@ -238,7 +250,10 @@ impl Application {
 
     /// Opens the area selector and starts recording it, or stops the current
     /// recording. Meant for a global shortcut such as Ctrl+Print.
-    pub fn record_area(&self) {
+    ///
+    /// If `repeats_last`, the area of the last recording is used without
+    /// asking, if there is one.
+    pub fn record_area(&self, repeats_last: bool) {
         let window = self.window();
         if window.is_recording() {
             self.toggle_record();
@@ -255,7 +270,14 @@ impl Application {
         // class itself when it shows again.
         window.add_css_class("concealed");
         window.present();
+        self.imp().repeats_last_area.set(repeats_last);
         self.toggle_record();
+    }
+
+    /// Whether the recording that is starting uses the last area. Only applies
+    /// to one recording.
+    pub fn take_repeats_last_area(&self) -> bool {
+        self.imp().repeats_last_area.take()
     }
 
     /// Copies the file at `uri` to the clipboard, so it can be pasted in other apps.
@@ -366,6 +388,7 @@ impl Application {
     fn handle_tray_command(&self, command: TrayCommand) {
         match command {
             TrayCommand::ToggleRecord => self.toggle_record(),
+            TrayCommand::RecordLastArea => self.record_area(true),
             TrayCommand::TogglePause => self.toggle_pause(),
             TrayCommand::ShowWindow => self.window().present(),
             TrayCommand::SetOutputKind(kind) => window::set_output_kind(self.settings(), kind),
@@ -467,7 +490,12 @@ impl Application {
             .build();
         let record_area_action = gio::ActionEntry::builder("record-area")
             .activate(|obj: &Self, _, _| {
-                obj.record_area();
+                obj.record_area(false);
+            })
+            .build();
+        let record_last_area_action = gio::ActionEntry::builder("record-last-area")
+            .activate(|obj: &Self, _, _| {
+                obj.record_area(true);
             })
             .build();
         let toggle_pause_action = gio::ActionEntry::builder("toggle-pause")
@@ -505,6 +533,7 @@ impl Application {
             show_window_action,
             toggle_record_action,
             record_area_action,
+            record_last_area_action,
             toggle_pause_action,
             stop_recording_action,
             quit_action,
@@ -521,6 +550,7 @@ impl Application {
         self.set_accels_for_action("win.record-microphone", &["<Control>m"]);
         self.set_accels_for_action("win.show-pointer", &["<Control>p"]);
         self.set_accels_for_action("win.toggle-record", &["<Control>r"]);
+        self.set_accels_for_action("app.record-last-area", &["<Control>l"]);
         self.set_accels_for_action("win.show-history", &["<Control>h"]);
         self.set_accels_for_action("win.toggle-pause", &["<Control>k"]);
         self.set_accels_for_action("win.cancel-record", &["<Control>c"]);

@@ -39,6 +39,54 @@
             </child>
           </object>
         </child>
+        <child type="bottom">
+          <object class="GtkBox">
+            <property name="halign">center</property>
+            <property name="spacing">12</property>
+            <property name="margin-start">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-top">6</property>
+            <property name="margin-bottom">6</property>
+            <child>
+              <object class="GtkDropDown" id="shape_drop_down">
+                <property name="tooltip-text" translatable="yes">Shape of the Selection</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkSpinButton" id="width_button">
+                <property name="tooltip-text" translatable="yes">Width in Pixels</property>
+                <property name="numeric">True</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">1</property>
+                    <property name="upper">10000</property>
+                    <property name="step-increment">1</property>
+                    <property name="page-increment">10</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel">
+                <property name="label">×</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkSpinButton" id="height_button">
+                <property name="tooltip-text" translatable="yes">Height in Pixels</property>
+                <property name="numeric">True</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">1</property>
+                    <property name="upper">10000</property>
+                    <property name="step-increment">1</property>
+                    <property name="page-increment">10</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </child>
         <property name="content">
           <object class="GtkStack" id="stack">
             <property name="transition-type">crossfade</property>

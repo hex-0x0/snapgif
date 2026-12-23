@@ -5,7 +5,7 @@ use adw::{prelude::*, subclass::prelude::*};
 use anyhow::{Error, Result};
 use gettextrs::gettext;
 use gtk::{
-    gio,
+    gdk, gio,
     glib::{self, clone},
 };
 
@@ -26,6 +26,7 @@ use crate::{
     profile::Profile,
     recording::{NoProfileError, Recording, RecordingState},
     settings::{CaptureMode, Settings},
+    video_trimmer::{self, TrimOutcome},
 };
 
 mod imp {
@@ -133,6 +134,7 @@ mod imp {
             }
 
             obj.setup_settings();
+            obj.setup_drop_target();
 
             obj.update_view();
             obj.update_title_label();
@@ -250,7 +252,7 @@ impl Window {
             Some(RecordingState::Flushing { .. }) => gettext(
                 "Quitting will cancel the processing and may cause the recording to be unplayable.",
             ),
-            state => unreachable!("unexpected recording state: {:?}", state),
+            _ => gettext("A video is currently being converted. Quitting will cancel it."),
         };
 
         let dialog = adw::AlertDialog::builder()
@@ -432,17 +434,20 @@ impl Window {
 
     /// Lets the user review the GIF if `review`, then notifies about the file.
     async fn finish_output(&self, file: &gio::File, duration: gst::ClockTime, review: bool) {
+        let mut file = file.clone();
         let mut duration = duration;
         let mut needs_fitting = file
             .path()
             .is_some_and(|path| path.extension().is_some_and(|ext| ext == "gif"));
 
         if review {
-            match gif_editor::edit(self, file, EditorMode::Review).await {
+            match gif_editor::edit(self, &file, EditorMode::Review).await {
                 Ok(EditorOutcome::Saved {
+                    file: new_file,
                     duration: new_duration,
                     is_size_handled,
                 }) => {
+                    file = new_file;
                     duration = new_duration;
                     needs_fitting = !is_size_handled;
                 }
@@ -457,7 +462,7 @@ impl Window {
             }
         }
 
-        if needs_fitting && let Err(err) = gif_editor::fit_to_max_size(self, file).await {
+        if needs_fitting && let Err(err) = gif_editor::fit_to_max_size(self, &file).await {
             tracing::error!("Failed to fit GIF: {:?}", err);
             self.present_recording_error_dialog(
                 &err.context(gettext("Failed to reduce the file size")),
@@ -465,7 +470,10 @@ impl Window {
         }
 
         let app = Application::get();
-        app.send_record_success_notification(file, duration).await;
+        if app.settings().copy_after_recording() {
+            app.copy_to_clipboard(&file.uri());
+        }
+        app.send_record_success_notification(&file, duration).await;
 
         let recent_manager = gtk::RecentManager::default();
         recent_manager.add_item(&file.uri());
@@ -485,43 +493,120 @@ impl Window {
         filters.append(&filter);
 
         let file_dialog = gtk::FileDialog::builder()
-            .title(gettext("Select a Video to Convert"))
+            .title(gettext("Select Videos to Convert"))
             .modal(true)
             .filters(&filters)
             .default_filter(&filter)
             .build();
-        let input = match file_dialog.open_future(Some(self)).await {
-            Ok(file) => file,
-            Err(err) => {
-                tracing::debug!("No video selected: {:?}", err);
-                return;
+        match file_dialog.open_multiple_future(Some(self)).await {
+            Ok(files) => {
+                let inputs = files
+                    .iter::<gio::File>()
+                    .filter_map(|file| file.ok())
+                    .collect::<Vec<_>>();
+                self.convert_videos(&inputs).await;
             }
-        };
+            Err(err) => tracing::debug!("No video selected: {:?}", err),
+        }
+    }
+
+    /// Converts videos to GIFs. The user can trim and review a single one.
+    async fn convert_videos(&self, inputs: &[gio::File]) {
+        if inputs.is_empty() || self.is_busy() {
+            return;
+        }
+
+        self.set_converting(true);
+
+        let mut range = None;
+        if let [input] = inputs {
+            match video_trimmer::choose_range(self, input).await {
+                Ok(TrimOutcome::Convert(chosen_range)) => range = chosen_range,
+                Ok(TrimOutcome::Cancelled) => {
+                    self.set_converting(false);
+                    return;
+                }
+                // Converting shows a proper error if the video is broken.
+                Err(err) => tracing::warn!("Failed to preview video: {:?}", err),
+            }
+        }
 
         let app = Application::get();
         let settings = app.settings();
-        let output = convert::output_path_for(&input, &settings.saving_location());
-
-        self.imp().is_converting.set(true);
-        self.update_view();
-        let res = convert::convert(self, &input, &output, settings).await;
-        self.imp().is_converting.set(false);
-        self.update_view();
-
-        match res {
-            Ok(duration) => {
-                let file = gio::File::for_path(&output);
-                self.finish_output(&file, duration, settings.review_gif_before_saving())
-                    .await;
-            }
-            Err(err) if err.is::<Cancelled>() => tracing::debug!("{:?}", err),
-            Err(err) => {
-                tracing::error!("{:?}", err);
-                self.present_recording_error_dialog(
-                    &err.context(gettext("Failed to convert video to GIF")),
-                );
+        let mut converted = Vec::new();
+        let mut last_err = None;
+        for (index, input) in inputs.iter().enumerate() {
+            let output = convert::output_path_for(input, &settings.saving_location());
+            let number = (index, inputs.len());
+            match convert::convert(self, input, &output, range, number, settings).await {
+                Ok(duration) => converted.push((gio::File::for_path(&output), duration)),
+                Err(err) if err.is::<Cancelled>() => {
+                    tracing::debug!("{:?}", err);
+                    break;
+                }
+                Err(err) => {
+                    tracing::error!("{:?}", err);
+                    let name = input.basename().unwrap_or_default();
+                    last_err = Some(err.context(gettext_f(
+                        // Translators: Do NOT translate the contents between '{' and '}', this is a variable name.
+                        "Failed to convert “{name}” to GIF",
+                        &[("name", &name.display().to_string())],
+                    )));
+                }
             }
         }
+
+        self.set_converting(false);
+        if let Some(err) = last_err {
+            self.present_recording_error_dialog(&err);
+        }
+
+        if inputs.len() == 1 {
+            if let Some((file, duration)) = converted.first() {
+                self.finish_output(file, *duration, settings.review_gif_before_saving())
+                    .await;
+            }
+        } else if !converted.is_empty() {
+            for (file, _) in &converted {
+                if let Err(err) = gif_editor::fit_to_max_size(self, file).await {
+                    tracing::error!("Failed to fit GIF: {:?}", err);
+                }
+            }
+            history::present(self);
+        }
+    }
+
+    fn set_converting(&self, is_converting: bool) {
+        self.imp().is_converting.set(is_converting);
+        self.update_view();
+    }
+
+    /// Converts videos that are dropped on the window.
+    fn setup_drop_target(&self) {
+        let drop_target =
+            gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
+        drop_target.connect_drop(clone!(
+            #[weak(rename_to = obj)]
+            self,
+            #[upgrade_or]
+            false,
+            move |_, value, _, _| {
+                let Ok(file_list) = value.get::<gdk::FileList>() else {
+                    return false;
+                };
+                let videos = file_list
+                    .files()
+                    .into_iter()
+                    .filter(is_video)
+                    .collect::<Vec<_>>();
+                if videos.is_empty() || obj.is_busy() {
+                    return false;
+                }
+                glib::spawn_future_local(async move { obj.convert_videos(&videos).await });
+                true
+            }
+        ));
+        self.add_controller(drop_target);
     }
 
     fn toggle_pause(&self) -> Result<()> {
@@ -924,6 +1009,11 @@ impl Window {
         self.add_action(&settings.create_show_pointer_action());
         self.add_action(&settings.create_capture_mode_action());
     }
+}
+
+fn is_video(file: &gio::File) -> bool {
+    let (content_type, _) = gio::content_type_guess(file.basename(), None::<&[u8]>);
+    gio::content_type_get_mime_type(&content_type).is_some_and(|mime| mime.starts_with("video/"))
 }
 
 pub fn output_kind(settings: &Settings) -> &'static str {

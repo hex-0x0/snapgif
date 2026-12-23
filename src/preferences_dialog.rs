@@ -53,6 +53,8 @@ mod imp {
         #[template_child]
         pub(super) auto_stop_row: TemplateChild<adw::SpinRow>,
         #[template_child]
+        pub(super) copy_row: TemplateChild<adw::SwitchRow>,
+        #[template_child]
         pub(super) hide_window_row: TemplateChild<adw::SwitchRow>,
         #[template_child]
         pub(super) tray_icon_row: TemplateChild<adw::SwitchRow>,
@@ -137,6 +139,9 @@ mod imp {
                 .build();
             settings
                 .bind_auto_stop_seconds(&self.auto_stop_row.get(), "value")
+                .build();
+            settings
+                .bind_copy_after_recording(&self.copy_row.get(), "active")
                 .build();
             settings
                 .bind_hide_window_while_recording(&self.hide_window_row.get(), "active")

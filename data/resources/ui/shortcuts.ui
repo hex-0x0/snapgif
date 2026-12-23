@@ -53,6 +53,12 @@
         </child>
         <child>
           <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut window">Record Last Area</property>
+            <property name="action-name">app.record-last-area</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
             <property name="title" translatable="yes" context="shortcut window">Toggle Pause</property>
             <property name="action-name">win.toggle-pause</property>
           </object>

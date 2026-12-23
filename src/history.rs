@@ -1,16 +1,16 @@
 //! A window listing the GIFs and videos in the saving location, with actions
-//! to open, copy, edit and trash them.
+//! to open, copy, edit, rename and trash them.
 
 use std::{
     cell::{Cell, RefCell},
     fs,
     path::{Path, PathBuf},
     rc::Rc,
-    time::SystemTime,
+    time::{Duration, SystemTime},
 };
 
 use adw::prelude::*;
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use gettextrs::gettext;
 use gtk::{
     gdk, gio,
@@ -18,11 +18,14 @@ use gtk::{
 };
 
 use crate::{
-    Application, gif_edit,
+    Application, convert,
+    gif_edit::{self, PreviewFrame},
     gif_editor::{self, EditorMode, EditorOutcome},
     i18n::{gettext_f, ngettext_f},
 };
 
+/// How long the pointer has to stay on a GIF before it plays.
+const HOVER_DELAY: Duration = Duration::from_millis(150);
 const GIF_EXTENSIONS: &[&str] = &["gif"];
 const VIDEO_EXTENSIONS: &[&str] = &["mp4", "webm", "mkv", "mov"];
 const THUMBNAIL_WIDTH: i32 = 80;
@@ -52,12 +55,19 @@ pub fn refresh_if_open() {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Gif,
+    WebP,
+    Video,
+}
+
 #[derive(Debug, Clone)]
 struct Entry {
     path: PathBuf,
     size: u64,
     modified: Option<SystemTime>,
-    is_gif: bool,
+    kind: Kind,
 }
 
 impl Entry {
@@ -73,6 +83,21 @@ impl Entry {
     }
 }
 
+struct Row {
+    row: adw::ActionRow,
+    picture: gtk::Picture,
+    check_button: gtk::CheckButton,
+    /// Hidden while selecting.
+    buttons: gtk::Box,
+    entry: Entry,
+}
+
+/// The GIF that is playing under the pointer.
+struct HoverPlayback {
+    picture: gtk::Picture,
+    still: Option<gdk::Paintable>,
+}
+
 #[derive(Clone)]
 struct History {
     window: adw::Window,
@@ -82,8 +107,14 @@ struct History {
     list_box: gtk::ListBox,
     search_entry: gtk::SearchEntry,
     kind_toggle: adw::ToggleGroup,
-    rows: Rc<RefCell<Vec<(adw::ActionRow, Entry)>>>,
+    select_button: gtk::ToggleButton,
+    action_bar: gtk::ActionBar,
+    selection_label: gtk::Label,
+    trash_button: gtk::Button,
+    rows: Rc<RefCell<Vec<Row>>>,
     generation: Rc<Cell<u32>>,
+    hover_playback: Rc<RefCell<Option<HoverPlayback>>>,
+    hover_generation: Rc<Cell<u32>>,
 }
 
 impl History {
@@ -102,6 +133,22 @@ impl History {
         let header_bar = adw::HeaderBar::builder().title_widget(&title).build();
         header_bar.pack_start(&folder_button);
         header_bar.pack_end(&refresh_button);
+        let select_button = gtk::ToggleButton::builder()
+            .icon_name("checkmark-symbolic")
+            .tooltip_text(gettext("Select Several"))
+            .build();
+        header_bar.pack_end(&select_button);
+
+        let select_all_button = gtk::Button::with_label(&gettext("Select All"));
+        let selection_label = gtk::Label::new(None);
+        let trash_button = gtk::Button::builder()
+            .label(gettext("Move to Trash"))
+            .css_classes(["destructive-action"])
+            .build();
+        let action_bar = gtk::ActionBar::builder().revealed(false).build();
+        action_bar.pack_start(&select_all_button);
+        action_bar.set_center_widget(Some(&selection_label));
+        action_bar.pack_end(&trash_button);
 
         let search_entry = gtk::SearchEntry::builder()
             .placeholder_text(gettext("Search recordings"))
@@ -177,6 +224,7 @@ impl History {
         let toolbar_view = adw::ToolbarView::new();
         toolbar_view.add_top_bar(&header_bar);
         toolbar_view.add_top_bar(&filter_bar);
+        toolbar_view.add_bottom_bar(&action_bar);
         toolbar_view.set_content(Some(&toast_overlay));
 
         let window = adw::Window::builder()
@@ -207,8 +255,14 @@ impl History {
             list_box,
             search_entry,
             kind_toggle,
+            select_button,
+            action_bar,
+            selection_label,
+            trash_button,
             rows: Rc::default(),
             generation: Rc::default(),
+            hover_playback: Rc::default(),
+            hover_generation: Rc::default(),
         };
 
         history.window.connect_close_request(|_| {
@@ -230,6 +284,33 @@ impl History {
                 });
             }
         ));
+        history.select_button.connect_toggled(clone!(
+            #[strong]
+            history,
+            move |_| history.update_selection_mode()
+        ));
+        select_all_button.connect_clicked(clone!(
+            #[strong]
+            history,
+            move |_| {
+                let check_buttons = history
+                    .rows
+                    .borrow()
+                    .iter()
+                    .filter(|row| row.row.is_visible())
+                    .map(|row| row.check_button.clone())
+                    .collect::<Vec<_>>();
+                let are_all_active = check_buttons.iter().all(|button| button.is_active());
+                for button in check_buttons {
+                    button.set_active(!are_all_active);
+                }
+            }
+        ));
+        history.trash_button.connect_clicked(clone!(
+            #[strong]
+            history,
+            move |_| history.trash_all(history.selected())
+        ));
         refresh_button.connect_clicked(clone!(
             #[strong]
             history,
@@ -249,13 +330,18 @@ impl History {
             #[strong]
             history,
             move |_, row| {
-                let entry = history
+                let activated = history
                     .rows
                     .borrow()
                     .iter()
-                    .find(|(r, _)| r.upcast_ref::<gtk::ListBoxRow>() == row)
-                    .map(|(_, e)| e.clone());
-                if let Some(entry) = entry {
+                    .find(|r| r.row.upcast_ref::<gtk::ListBoxRow>() == row)
+                    .map(|r| (r.check_button.clone(), r.entry.clone()));
+                let Some((check_button, entry)) = activated else {
+                    return;
+                };
+                if history.select_button.is_active() {
+                    check_button.set_active(!check_button.is_active());
+                } else {
                     history.open(&entry);
                 }
             }
@@ -297,55 +383,129 @@ impl History {
     }
 
     fn populate(&self, entries: Vec<Entry>) {
+        self.stop_hover_playback();
+        let selected = self
+            .selected()
+            .into_iter()
+            .map(|entry| entry.path)
+            .collect::<Vec<_>>();
+
         self.list_box.remove_all();
-        let mut rows = self.rows.borrow_mut();
-        rows.clear();
-        for entry in entries {
-            let row = self.build_row(&entry);
-            self.list_box.append(&row);
-            rows.push((row, entry));
+        let rows = entries
+            .into_iter()
+            .map(|entry| self.build_row(entry))
+            .collect::<Vec<_>>();
+        for row in &rows {
+            self.list_box.append(&row.row);
         }
-        drop(rows);
+        self.rows.replace(rows);
+
+        let check_buttons = self
+            .rows
+            .borrow()
+            .iter()
+            .filter(|row| selected.contains(&row.entry.path))
+            .map(|row| row.check_button.clone())
+            .collect::<Vec<_>>();
+        for button in check_buttons {
+            button.set_active(true);
+        }
+        self.update_selection_mode();
         self.apply_filter();
     }
 
     async fn load_thumbnails(&self, entries: Vec<Entry>, generation: u32) {
-        for entry in entries.into_iter().filter(|e| e.is_gif) {
+        for entry in entries {
             let path = entry.path.clone();
-            let decoded = gio::spawn_blocking(move || {
-                gif_edit::decode_thumbnail(&path, THUMBNAIL_MAX_PIXELS)
+            let decoded = gio::spawn_blocking(move || match entry.kind {
+                Kind::Gif | Kind::WebP => gif_edit::decode_thumbnail(&path, THUMBNAIL_MAX_PIXELS),
+                Kind::Video => convert::decode_video_thumbnail(&path, THUMBNAIL_MAX_PIXELS),
             })
             .await;
             if self.generation.get() != generation {
                 return;
             }
-            let Ok(Ok((bytes, width, height))) = decoded else {
-                tracing::debug!("No thumbnail for `{}`", entry.path.display());
-                continue;
+            let (bytes, width, height) = match decoded {
+                Ok(Ok(decoded)) => decoded,
+                Ok(Err(err)) => {
+                    tracing::debug!("No thumbnail for `{}`: {:?}", entry.path.display(), err);
+                    continue;
+                }
+                Err(_) => continue,
             };
-            let texture = gdk::MemoryTexture::new(
-                width as i32,
-                height as i32,
-                gdk::MemoryFormat::R8g8b8a8,
-                &bytes,
-                width * 4,
-            );
-            let row = self
+            let texture = texture_for(&bytes, width, height);
+            let picture = self
                 .rows
                 .borrow()
                 .iter()
-                .find(|(_, e)| e.path == entry.path)
-                .map(|(r, _)| r.clone());
-            if let Some(picture) = row.and_then(|r| thumbnail_picture(&r)) {
-                picture.set_paintable(Some(&texture));
+                .find(|row| row.entry.path == entry.path)
+                .map(|row| row.picture.clone());
+            let Some(picture) = picture else { continue };
+            match self.hover_playback.borrow_mut().as_mut() {
+                Some(playback) if playback.picture == picture => {
+                    playback.still = Some(texture.upcast());
+                }
+                _ => picture.set_paintable(Some(&texture)),
             }
         }
     }
 
-    fn build_row(&self, entry: &Entry) -> adw::ActionRow {
+    /// Plays the GIF at `path` in `picture` until `stop_hover_playback`.
+    fn start_hover_playback(&self, path: &Path, picture: &gtk::Picture) {
+        self.stop_hover_playback();
+        let generation = self.hover_generation.get();
+        self.hover_playback.replace(Some(HoverPlayback {
+            picture: picture.clone(),
+            still: picture.paintable(),
+        }));
+
+        let this = self.clone();
+        let path = path.to_path_buf();
+        let picture = picture.clone();
+        glib::spawn_future_local(async move {
+            let is_stopped = || this.hover_generation.get() != generation;
+            glib::timeout_future(HOVER_DELAY).await;
+            if is_stopped() {
+                return;
+            }
+            let decoded = gio::spawn_blocking(move || {
+                gif_edit::decode_preview(&path, THUMBNAIL_MAX_PIXELS)
+            })
+            .await;
+            let Ok(Ok(preview)) = decoded else { return };
+            if preview.frames.len() < 2 {
+                return;
+            }
+            let frames = preview
+                .frames
+                .iter()
+                .map(|frame: &PreviewFrame| {
+                    let texture = texture_for(&frame.pixels, frame.width, frame.height);
+                    (texture, frame.delay_cs)
+                })
+                .collect::<Vec<_>>();
+            for (texture, delay_cs) in frames.iter().cycle() {
+                if is_stopped() {
+                    return;
+                }
+                picture.set_paintable(Some(texture));
+                glib::timeout_future(Duration::from_millis((*delay_cs).max(2) as u64 * 10)).await;
+            }
+        });
+    }
+
+    fn stop_hover_playback(&self) {
+        self.hover_generation
+            .set(self.hover_generation.get().wrapping_add(1));
+        if let Some(playback) = self.hover_playback.take() {
+            playback.picture.set_paintable(playback.still.as_ref());
+        }
+    }
+
+    fn build_row(&self, entry: Entry) -> Row {
         let row = adw::ActionRow::builder()
             .title(entry.name())
-            .subtitle(entry_subtitle(entry))
+            .subtitle(entry_subtitle(&entry))
             .use_markup(false)
             .title_lines(1)
             .activatable(true)
@@ -361,12 +521,11 @@ impl History {
             .margin_bottom(6)
             .build();
         thumbnail.add_css_class("card");
-        thumbnail.set_widget_name("thumbnail");
         let icon = gtk::Image::builder()
-            .icon_name(if entry.is_gif {
-                "image-x-generic-symbolic"
-            } else {
+            .icon_name(if entry.kind == Kind::Video {
                 "video-x-generic-symbolic"
+            } else {
+                "image-x-generic-symbolic"
             })
             .pixel_size(24)
             .build();
@@ -378,6 +537,38 @@ impl History {
             .build();
         thumbnail.add_overlay(&picture);
         row.add_prefix(&thumbnail);
+        let check_button = gtk::CheckButton::builder()
+            .valign(gtk::Align::Center)
+            .visible(false)
+            .build();
+        check_button.connect_toggled(clone!(
+            #[strong(rename_to = history)]
+            self,
+            move |_| history.update_selection_label()
+        ));
+        row.add_prefix(&check_button);
+
+        if entry.kind != Kind::Video {
+            let motion = gtk::EventControllerMotion::new();
+            motion.connect_enter(clone!(
+                #[strong(rename_to = history)]
+                self,
+                #[strong]
+                entry,
+                #[weak]
+                picture,
+                move |_, _, _| history.start_hover_playback(&entry.path, &picture)
+            ));
+            motion.connect_leave(clone!(
+                #[strong(rename_to = history)]
+                self,
+                move |_| history.stop_hover_playback()
+            ));
+            row.add_controller(motion);
+        }
+
+        let buttons = gtk::Box::builder().spacing(6).build();
+        row.add_suffix(&buttons);
 
         let copy_button = gtk::Button::builder()
             .icon_name("edit-copy-symbolic")
@@ -386,15 +577,16 @@ impl History {
             .action_name("item.copy")
             .build();
         copy_button.add_css_class("flat");
-        row.add_suffix(&copy_button);
+        buttons.append(&copy_button);
 
         let menu = gio::Menu::new();
         let main_section = gio::Menu::new();
         main_section.append(Some(&gettext("_Open")), Some("item.open"));
         main_section.append(Some(&gettext("Show in _Files")), Some("item.show-in-files"));
-        if entry.is_gif {
+        if entry.kind == Kind::Gif {
             main_section.append(Some(&gettext("_Edit…")), Some("item.edit"));
         }
+        main_section.append(Some(&gettext("_Rename…")), Some("item.rename"));
         menu.append_section(None, &main_section);
         let trash_section = gio::Menu::new();
         trash_section.append(Some(&gettext("Move to _Trash")), Some("item.trash"));
@@ -407,7 +599,7 @@ impl History {
             .menu_model(&menu)
             .build();
         menu_button.add_css_class("flat");
-        row.add_suffix(&menu_button);
+        buttons.append(&menu_button);
 
         let actions = gio::SimpleActionGroup::new();
         let add_action = |name: &str, f: fn(&History, &Entry)| {
@@ -424,10 +616,64 @@ impl History {
         add_action("show-in-files", Self::show_in_files);
         add_action("copy", Self::copy);
         add_action("edit", Self::edit);
-        add_action("trash", Self::trash);
+        add_action("rename", Self::rename);
+        add_action("trash", |history, entry| history.trash_all(vec![entry.clone()]));
         row.insert_action_group("item", Some(&actions));
 
-        row
+        Row {
+            row,
+            picture,
+            check_button,
+            buttons,
+            entry,
+        }
+    }
+
+    /// The entries that are selected and not filtered out.
+    fn selected(&self) -> Vec<Entry> {
+        self.rows
+            .borrow()
+            .iter()
+            .filter(|row| row.check_button.is_active() && row.row.is_visible())
+            .map(|row| row.entry.clone())
+            .collect()
+    }
+
+    fn update_selection_mode(&self) {
+        let is_selecting = self.select_button.is_active();
+        self.action_bar.set_revealed(is_selecting);
+
+        let widgets = self
+            .rows
+            .borrow()
+            .iter()
+            .map(|row| (row.check_button.clone(), row.buttons.clone()))
+            .collect::<Vec<_>>();
+        for (check_button, buttons) in widgets {
+            if !is_selecting {
+                check_button.set_active(false);
+            }
+            check_button.set_visible(is_selecting);
+            buttons.set_visible(!is_selecting);
+        }
+        self.update_selection_label();
+    }
+
+    fn update_selection_label(&self) {
+        let selected = self.selected();
+        self.trash_button.set_sensitive(!selected.is_empty());
+        self.selection_label.set_label(&ngettext_f(
+            "{n} selected · {size}",
+            "{n} selected · {size}",
+            selected.len() as u32,
+            &[
+                ("n", &selected.len().to_string()),
+                (
+                    "size",
+                    &glib::format_size(selected.iter().map(|entry| entry.size).sum()),
+                ),
+            ],
+        ));
     }
 
     fn apply_filter(&self) {
@@ -438,10 +684,10 @@ impl History {
         let rows = self.rows.borrow();
         let mut n_visible = 0;
         let mut total_size = 0;
-        for (row, entry) in rows.iter() {
+        for Row { row, entry, .. } in rows.iter() {
             let kind_matches = match kind {
-                "gif" => entry.is_gif,
-                "video" => !entry.is_gif,
+                "gif" => entry.kind != Kind::Video,
+                "video" => entry.kind == Kind::Video,
                 _ => true,
             };
             let visible = kind_matches && entry.name().to_lowercase().contains(&query);
@@ -475,10 +721,14 @@ impl History {
             )
         };
         self.title.set_subtitle(&subtitle);
+        drop(rows);
+        self.update_selection_label();
     }
 
     fn toast(&self, title: &str) {
-        self.toast_overlay.add_toast(adw::Toast::new(title));
+        // File names may look like markup.
+        let toast = adw::Toast::builder().title(title).use_markup(false).build();
+        self.toast_overlay.add_toast(toast);
     }
 
     fn open(&self, entry: &Entry) {
@@ -537,37 +787,112 @@ impl History {
         });
     }
 
-    fn trash(&self, entry: &Entry) {
+    fn rename(&self, entry: &Entry) {
         let this = self.clone();
         let entry = entry.clone();
         glib::spawn_future_local(async move {
-            match entry.file().trash_future(glib::Priority::DEFAULT).await {
-                Ok(()) => {
-                    this.toast(&gettext_f(
-                        "“{name}” moved to Trash",
-                        &[("name", &entry.name())],
-                    ));
-                    this.remove_entry(&entry);
-                }
+            let stem = entry
+                .path
+                .file_stem()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned();
+            let name_entry = gtk::Entry::builder()
+                .text(&stem)
+                .activates_default(true)
+                .build();
+            let dialog = adw::AlertDialog::builder()
+                .heading(gettext("Rename"))
+                .extra_child(&name_entry)
+                .close_response("cancel")
+                .default_response("rename")
+                .focus_widget(&name_entry)
+                .build();
+            dialog.add_responses(&[
+                ("cancel", &gettext("_Cancel")),
+                ("rename", &gettext("_Rename")),
+            ]);
+            dialog.set_response_appearance("rename", adw::ResponseAppearance::Suggested);
+            if dialog.choose_future(Some(&this.window)).await != "rename" {
+                return;
+            }
+
+            let name = name_entry.text().trim().to_string();
+            if name == stem {
+                return;
+            }
+            match rename_file(&entry.path, &name) {
+                Ok(_) => this.reload(),
                 Err(err) => {
-                    // Folders picked outside the sandbox's own permissions are
-                    // reached through the document portal, and the trash
-                    // portal can't move files from there. Offer to delete it
-                    // instead, as Files does when a location has no trash.
-                    tracing::warn!("Failed to trash `{}`: {:?}", entry.path.display(), err);
-                    this.delete_permanently(&entry).await;
+                    tracing::warn!("Failed to rename `{}`: {:?}", entry.path.display(), err);
+                    this.toast(&err.to_string());
                 }
             }
         });
     }
 
-    async fn delete_permanently(&self, entry: &Entry) {
-        let dialog = adw::AlertDialog::builder()
-            .heading(gettext("Delete Permanently?"))
-            .body(gettext_f(
+    fn trash_all(&self, entries: Vec<Entry>) {
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            let mut n_trashed = 0;
+            let mut failed = Vec::new();
+            for entry in &entries {
+                match entry.file().trash_future(glib::Priority::DEFAULT).await {
+                    Ok(()) => {
+                        n_trashed += 1;
+                        this.remove_entry(entry);
+                    }
+                    Err(err) => {
+                        // Folders picked outside the sandbox's own permissions
+                        // are reached through the document portal, and the
+                        // trash portal can't move files from there. Offer to
+                        // delete them instead, as Files does when a location
+                        // has no trash.
+                        tracing::warn!("Failed to trash `{}`: {:?}", entry.path.display(), err);
+                        failed.push(entry.clone());
+                    }
+                }
+            }
+
+            if let [entry] = entries.as_slice()
+                && n_trashed == 1
+            {
+                this.toast(&gettext_f(
+                    "“{name}” moved to Trash",
+                    &[("name", &entry.name())],
+                ));
+            } else if n_trashed > 0 {
+                this.toast(&ngettext_f(
+                    "{n} item moved to Trash",
+                    "{n} items moved to Trash",
+                    n_trashed,
+                    &[("n", &n_trashed.to_string())],
+                ));
+            }
+            if !failed.is_empty() {
+                this.delete_permanently(&failed).await;
+            }
+            this.select_button.set_active(false);
+        });
+    }
+
+    async fn delete_permanently(&self, entries: &[Entry]) {
+        let body = if let [entry] = entries {
+            gettext_f(
                 "“{name}” can't be moved to the Trash from this folder. If you delete it, it will be permanently lost.",
                 &[("name", &entry.name())],
-            ))
+            )
+        } else {
+            ngettext_f(
+                "{n} item can't be moved to the Trash from this folder. If you delete it, it will be permanently lost.",
+                "{n} items can't be moved to the Trash from this folder. If you delete them, they will be permanently lost.",
+                entries.len() as u32,
+                &[("n", &entries.len().to_string())],
+            )
+        };
+        let dialog = adw::AlertDialog::builder()
+            .heading(gettext("Delete Permanently?"))
+            .body(body)
             .close_response("cancel")
             .default_response("cancel")
             .build();
@@ -581,15 +906,27 @@ impl History {
             return;
         }
 
-        match entry.file().delete_future(glib::Priority::DEFAULT).await {
-            Ok(()) => {
-                self.toast(&gettext_f("“{name}” deleted", &[("name", &entry.name())]));
-                self.remove_entry(entry);
+        let mut n_deleted = 0;
+        for entry in entries {
+            match entry.file().delete_future(glib::Priority::DEFAULT).await {
+                Ok(()) => {
+                    n_deleted += 1;
+                    self.remove_entry(entry);
+                }
+                Err(err) => {
+                    tracing::warn!("Failed to delete `{}`: {:?}", entry.path.display(), err);
+                }
             }
-            Err(err) => {
-                tracing::warn!("Failed to delete `{}`: {:?}", entry.path.display(), err);
-                self.toast(&gettext("Failed to delete file"));
-            }
+        }
+        if n_deleted < entries.len() {
+            self.toast(&gettext("Failed to delete file"));
+        } else {
+            self.toast(&ngettext_f(
+                "{n} item deleted",
+                "{n} items deleted",
+                n_deleted as u32,
+                &[("n", &n_deleted.to_string())],
+            ));
         }
     }
 
@@ -597,8 +934,8 @@ impl History {
         let removed = {
             let mut rows = self.rows.borrow_mut();
             rows.iter()
-                .position(|(_, e)| e.path == entry.path)
-                .map(|i| rows.remove(i).0)
+                .position(|row| row.entry.path == entry.path)
+                .map(|i| rows.remove(i).row)
         };
         if let Some(row) = removed {
             self.list_box.remove(&row);
@@ -607,28 +944,35 @@ impl History {
     }
 }
 
-/// Finds the thumbnail picture of a row built by `History::build_row`.
-fn thumbnail_picture(row: &adw::ActionRow) -> Option<gtk::Picture> {
-    let mut stack = vec![row.clone().upcast::<gtk::Widget>()];
-    while let Some(widget) = stack.pop() {
-        if widget.widget_name() == "thumbnail" {
-            let overlay = widget.downcast::<gtk::Overlay>().ok()?;
-            let mut child = overlay.first_child();
-            while let Some(c) = child {
-                if let Ok(picture) = c.clone().downcast::<gtk::Picture>() {
-                    return Some(picture);
-                }
-                child = c.next_sibling();
-            }
-            return None;
-        }
-        let mut child = widget.first_child();
-        while let Some(c) = child {
-            child = c.next_sibling();
-            stack.push(c);
-        }
+fn texture_for(pixels: &glib::Bytes, width: usize, height: usize) -> gdk::MemoryTexture {
+    gdk::MemoryTexture::new(
+        width as i32,
+        height as i32,
+        gdk::MemoryFormat::R8g8b8a8,
+        pixels,
+        width * 4,
+    )
+}
+
+/// Renames the file at `path` to `stem`, keeping its extension. Never replaces
+/// another file. The error is shown to the user.
+fn rename_file(path: &Path, stem: &str) -> Result<PathBuf> {
+    ensure!(
+        !stem.is_empty() && !stem.starts_with('.') && !stem.contains(['/', '\0']),
+        gettext("This name can't be used")
+    );
+    let mut file_name = std::ffi::OsString::from(stem);
+    if let Some(extension) = path.extension() {
+        file_name.push(".");
+        file_name.push(extension);
     }
-    None
+    let new_path = path.with_file_name(file_name);
+    ensure!(
+        !new_path.exists(),
+        gettext("There is already a file with this name")
+    );
+    fs::rename(path, &new_path).with_context(|| gettext("Failed to rename the file"))?;
+    Ok(new_path)
 }
 
 fn entry_subtitle(entry: &Entry) -> String {
@@ -669,10 +1013,12 @@ fn scan(dir: &Path) -> Result<Vec<Entry>> {
         else {
             continue;
         };
-        let is_gif = GIF_EXTENSIONS.contains(&ext.as_str());
-        if !is_gif && !VIDEO_EXTENSIONS.contains(&ext.as_str()) {
-            continue;
-        }
+        let kind = match ext.as_str() {
+            ext if GIF_EXTENSIONS.contains(&ext) => Kind::Gif,
+            "webp" => Kind::WebP,
+            ext if VIDEO_EXTENSIONS.contains(&ext) => Kind::Video,
+            _ => continue,
+        };
         let Ok(metadata) = item.metadata() else { continue };
         if !metadata.is_file() {
             continue;
@@ -681,9 +1027,35 @@ fn scan(dir: &Path) -> Result<Vec<Entry>> {
             path,
             size: metadata.len(),
             modified: metadata.modified().ok(),
-            is_gif,
+            kind,
         });
     }
     entries.sort_by_key(|e| std::cmp::Reverse(e.modified));
     Ok(entries)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn renaming_is_safe() {
+        let dir = std::env::temp_dir().join(format!("snapgif-rename-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("a.b.gif");
+        fs::write(&path, "a").unwrap();
+        fs::write(dir.join("taken.gif"), "taken").unwrap();
+
+        for name in ["", ".hidden", "../outside", "taken"] {
+            assert!(rename_file(&path, name).is_err(), "{name}");
+        }
+        assert_eq!(fs::read(dir.join("taken.gif")).unwrap(), b"taken");
+
+        let new_path = rename_file(&path, "v1.2 new").unwrap();
+        assert_eq!(new_path, dir.join("v1.2 new.gif"));
+        assert_eq!(fs::read(&new_path).unwrap(), b"a");
+        assert!(!path.exists());
+
+        fs::remove_dir_all(&dir).unwrap();
+    }
 }

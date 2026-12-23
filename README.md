@@ -14,9 +14,13 @@ Pick a monitor, window or area, hit record, and get a GIF ready to paste.
 ## Features
 
 * 🎞️ High-quality, small GIFs encoded with [gifski](https://gif.ski)
-* ✂️ Review and trim a GIF before saving it, or discard it
-* 🔁 Convert existing video files to GIF
-* 📋 Copy the result to the clipboard straight from the notification
+* ✂️ Edit a GIF before or after saving it: cut frames, crop, resize, add text, reverse, boomerang, change the speed
+* ⚖️ See the estimated file size before saving, or set a maximum
+* 🖼️ Save as animated WebP, or save a single frame as PNG
+* 🔁 Trim videos and convert them to GIF, one or several at once, also by drag and drop
+* 📋 Copy the result to the clipboard automatically or from the notification
+* 📐 Pick an exact size or shape for the area, or record the last area again (Ctrl+L or `--record-last-area`)
+* 🗂️ History of all recordings, with previews, renaming and trashing several at once
 * 🖥️ Record a monitor, a window, or a selected area (with a live size readout)
 * ⏱️ Auto-stop after a set time, with the window hidden while recording
 * 📌 Optional top bar / tray icon for one-click recording

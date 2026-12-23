@@ -168,6 +168,51 @@ impl From<Selection> for glib::Variant {
     }
 }
 
+/// Gives `selection` the aspect ratio `ratio`, keeping its start and staying
+/// inside of `bounds`. `cursor` tells which sides are being dragged.
+fn constrain(selection: Selection, ratio: f32, bounds: &Rect, cursor: CursorType) -> Selection {
+    let Selection {
+        start_x,
+        start_y,
+        end_x,
+        end_y,
+    } = selection;
+    let available = |start: f32, end: f32, min: f32, length: f32| {
+        if end >= start {
+            min + length - start
+        } else {
+            start - min
+        }
+    };
+    let available_width = available(start_x, end_x, bounds.x(), bounds.width());
+    let available_height = available(start_y, end_y, bounds.y(), bounds.height());
+
+    let width = (end_x - start_x).abs();
+    let height = (end_y - start_y).abs();
+    let width = match cursor {
+        CursorType::NorthResize | CursorType::SouthResize => height * ratio,
+        CursorType::EastResize | CursorType::WestResize => width,
+        _ => width.max(height * ratio),
+    }
+    .min(available_width)
+    .min(available_height * ratio)
+    .max(0.0);
+
+    let toward = |start: f32, end: f32, length: f32| {
+        if end >= start {
+            start + length
+        } else {
+            start - length
+        }
+    };
+    Selection {
+        start_x,
+        start_y,
+        end_x: toward(start_x, end_x, width),
+        end_y: toward(start_y, end_y, width / ratio),
+    }
+}
+
 mod imp {
     use super::*;
 
@@ -184,6 +229,7 @@ mod imp {
 
         pub(super) is_selection_disabled: Cell<bool>,
         pub(super) upscales: Cell<bool>,
+        pub(super) aspect_ratio: Cell<Option<f32>>,
         pub(super) label_size: Cell<Option<(i32, i32)>>,
 
         pub(super) selection_handles: Cell<Option<[Rect; 4]>>, // [top-left, top-right, bottom-right, bottom-left]
@@ -365,15 +411,21 @@ mod imp {
                     snapshot.pop();
                 }
 
-                self.snapshot_size_label(snapshot, &selection_rect);
+                self.snapshot_size_label(snapshot, &selection_rect, &selection.rect());
             }
         }
     }
 
     impl ViewPort {
         /// Draws the selection size in stream pixels below the selection, or
-        /// inside it if there is no room below.
-        fn snapshot_size_label(&self, snapshot: &gtk::Snapshot, selection_rect: &Rect) {
+        /// inside it if there is no room below. `selection_rect` is where the
+        /// selection is drawn, rounded from `exact_rect`.
+        fn snapshot_size_label(
+            &self,
+            snapshot: &gtk::Snapshot,
+            selection_rect: &Rect,
+            exact_rect: &Rect,
+        ) {
             let obj = self.obj();
 
             let (Some(paintable), Some(paintable_rect)) = (obj.paintable(), obj.paintable_rect())
@@ -392,16 +444,16 @@ mod imp {
             let scale_y = full_height as f32 / paintable_rect.height();
             let (width, height) = if self.label_size.get().is_some() {
                 // Round the edges like the editor's crop, so both agree.
-                let x = selection_rect.x() - paintable_rect.x();
-                let y = selection_rect.y() - paintable_rect.y();
+                let x = exact_rect.x() - paintable_rect.x();
+                let y = exact_rect.y() - paintable_rect.y();
                 (
-                    ((x + selection_rect.width()) * scale_x).round() - (x * scale_x).round(),
-                    ((y + selection_rect.height()) * scale_y).round() - (y * scale_y).round(),
+                    ((x + exact_rect.width()) * scale_x).round() - (x * scale_x).round(),
+                    ((y + exact_rect.height()) * scale_y).round() - (y * scale_y).round(),
                 )
             } else {
                 (
-                    (selection_rect.width() * scale_x).round(),
-                    (selection_rect.height() * scale_y).round(),
+                    (exact_rect.width() * scale_x).round(),
+                    (exact_rect.height() * scale_y).round(),
                 )
             };
             let text = format!("{} × {}", width as i32, height as i32);
@@ -514,6 +566,34 @@ impl ViewPort {
     pub fn set_selection_enabled(&self, is_enabled: bool) {
         self.imp().is_selection_disabled.set(!is_enabled);
         self.set_cursor(CursorType::Default);
+    }
+
+    /// Keeps selections at this width divided by height, including the current
+    /// one.
+    pub fn set_aspect_ratio(&self, aspect_ratio: Option<f32>) {
+        self.imp().aspect_ratio.set(aspect_ratio);
+        if let Some(selection) = self.selection() {
+            let rect = selection.rect();
+            self.set_selection(Some(self.constrained(
+                Selection::from_rect(rect.x(), rect.y(), rect.width(), rect.height()),
+                CursorType::EastResize,
+            )));
+        }
+    }
+
+    fn constrained(&self, selection: Selection, cursor: CursorType) -> Selection {
+        let (Some(ratio), Some(bounds), Some(paintable)) = (
+            self.imp().aspect_ratio.get(),
+            self.paintable_rect(),
+            self.paintable(),
+        ) else {
+            return selection;
+        };
+        // The picture is shown in whole pixels, which slightly distorts it.
+        // The ratio has to be exact in pixels of the picture.
+        let scale_x = bounds.width() / paintable.intrinsic_width().max(1) as f32;
+        let scale_y = bounds.height() / paintable.intrinsic_height().max(1) as f32;
+        constrain(selection, ratio * scale_x / scale_y, &bounds, cursor)
     }
 
     /// Whether to fill the available space with small pictures.
@@ -768,7 +848,7 @@ impl ViewPort {
             let Selection {
                 start_x, start_y, ..
             } = self.selection().unwrap();
-            self.set_selection(Some(Selection {
+            let selection = Selection {
                 start_x,
                 start_y,
                 end_x: pointer_position.x().clamp(
@@ -779,7 +859,8 @@ impl ViewPort {
                     paintable_rect.y(),
                     paintable_rect.height() + paintable_rect.y(),
                 ),
-            }));
+            };
+            self.set_selection(Some(self.constrained(selection, drag_cursor)));
         } else {
             let drag_start = imp.drag_start.get().unwrap();
             let mut dx = pointer_position.x() - drag_start.x();
@@ -844,6 +925,17 @@ impl ViewPort {
 
                 let mut new_selection = self.selection().unwrap();
 
+                if imp.aspect_ratio.get().is_some() {
+                    // The size doesn't follow the pointer exactly then, so go
+                    // by where the pointer is instead of how far it moved.
+                    if dx != 0.0 {
+                        new_selection.end_x = pointer_position.x() - dx;
+                    }
+                    if dy != 0.0 {
+                        new_selection.end_y = pointer_position.y() - dy;
+                    }
+                }
+
                 new_selection.end_x += dx;
                 if new_selection.end_x >= paintable_rect.width() + paintable_rect.x() {
                     dx -= new_selection.end_x - (paintable_rect.width() + paintable_rect.x());
@@ -862,8 +954,8 @@ impl ViewPort {
                     new_selection.end_y = paintable_rect.y();
                 }
 
-                self.set_selection(Some(new_selection));
-                let selection = new_selection;
+                let selection = self.constrained(new_selection, drag_cursor);
+                self.set_selection(Some(selection));
 
                 // If we drag the handle past a selection side, update which
                 // handles are which.
@@ -953,7 +1045,7 @@ impl ViewPort {
                 selection.start_y = selection.end_y - selection_rect.height();
             }
 
-            self.set_selection(Some(selection));
+            self.set_selection(Some(self.constrained(selection, CursorType::EastResize)));
         }
 
         if let Some(pointer_position) = imp.pointer_position.get() {
@@ -972,5 +1064,41 @@ mod tests {
         let original = Selection::from_rect(1.0, 2.0, 3.0, 4.0);
         let converted = original.to_variant().get::<Selection>().unwrap();
         assert_eq!(original, converted);
+    }
+
+    #[test]
+    fn constrains_ratio() {
+        let bounds = Rect::new(10.0, 10.0, 200.0, 100.0);
+        let run = |start: (f32, f32), end: (f32, f32), ratio, cursor| {
+            let selection = Selection {
+                start_x: start.0,
+                start_y: start.1,
+                end_x: end.0,
+                end_y: end.1,
+            };
+            let rect = constrain(selection, ratio, &bounds, cursor).rect();
+            (rect.x(), rect.y(), rect.width(), rect.height())
+        };
+        let corner = CursorType::SouthEastResize;
+        // The longer side wins.
+        assert_eq!(
+            run((20.0, 20.0), (60.0, 30.0), 2.0, corner),
+            (20.0, 20.0, 40.0, 20.0)
+        );
+        // Dragging to the top left keeps the bottom right corner.
+        assert_eq!(
+            run((60.0, 60.0), (40.0, 55.0), 1.0, corner),
+            (40.0, 40.0, 20.0, 20.0)
+        );
+        // Stays inside.
+        assert_eq!(
+            run((10.0, 10.0), (210.0, 20.0), 1.0, corner),
+            (10.0, 10.0, 100.0, 100.0)
+        );
+        // Dragging the bottom changes the width.
+        assert_eq!(
+            run((20.0, 20.0), (100.0, 40.0), 1.0, CursorType::SouthResize),
+            (20.0, 20.0, 20.0, 20.0)
+        );
     }
 }
