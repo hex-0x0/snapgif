@@ -243,6 +243,11 @@ mod imp {
 
             obj.save_selection();
 
+            // Closed by the desktop, such as with Alt+F4.
+            if let Some(tx) = self.result_tx.take() {
+                let _ = tx.send(Err(Cancelled::new("area select")));
+            }
+
             self.parent_close_request()
         }
     }
@@ -397,8 +402,6 @@ impl AreaSelector {
         imp.height_button.set_range(1.0, stream_height as f64);
 
         this.present();
-        // The selector has focus now, so the main window can go away for real.
-        parent.set_visible(false);
 
         let (paintable_rect_set_tx, paintable_rect_set_rx) = oneshot::channel();
         let paintable_rect_set_tx = RefCell::new(Some(paintable_rect_set_tx));
@@ -425,6 +428,11 @@ impl AreaSelector {
         // Wait for user response
         result_rx.await.unwrap()?;
 
+        // Not any earlier. The selector is attached to the main window, so
+        // hiding that gives the focus to another app and leaves the selector
+        // behind it.
+        parent.set_visible(false);
+
         if let Some((x, y, width, height)) = this.selection_in_stream() {
             let (x, y) = (x.round() as i32, y.round() as i32);
             settings.set_last_area(LastArea {
@@ -443,6 +451,25 @@ impl AreaSelector {
             paintable_rect: imp.view_port.paintable_rect().unwrap(),
             stream_size: (stream_width, stream_height),
         })
+    }
+
+    /// Brings the selector that is waiting for the user to the front. Returns
+    /// `false` if there is none.
+    pub fn raise_open() -> bool {
+        let selector = gtk::Window::list_toplevels()
+            .into_iter()
+            .filter_map(|window| window.downcast::<Self>().ok())
+            .find(|selector| selector.is_visible());
+        if let Some(selector) = &selector {
+            tracing::debug!("Raising the open area selector");
+            if !selector.is_active() {
+                // GNOME may refuse to focus a window that is already open, but
+                // not one that just opened.
+                selector.set_visible(false);
+            }
+            selector.present();
+        }
+        selector.is_some()
     }
 
     fn setup_size_controls(&self) {

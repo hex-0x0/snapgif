@@ -7,6 +7,7 @@ use gtk::{
 
 use crate::{
     about,
+    area_selector::AreaSelector,
     config::{APP_ID, PKGDATADIR, PROFILE, VERSION},
     format,
     preferences_dialog::PreferencesDialog,
@@ -43,6 +44,9 @@ mod imp {
 
             let obj = self.obj();
 
+            if AreaSelector::raise_open() {
+                return;
+            }
             if let Some(window) = obj.windows().first() {
                 window.present();
                 return;
@@ -228,6 +232,9 @@ impl Application {
     /// Starts or stops a recording. Used by the notification, the tray icon and
     /// keyboard shortcuts set up via `gapplication action`.
     pub fn toggle_record(&self) {
+        if AreaSelector::raise_open() {
+            return;
+        }
         let window = self.window();
         if !window.is_visible() {
             window.present();
@@ -254,7 +261,15 @@ impl Application {
     /// If `repeats_last`, the area of the last recording is used without
     /// asking, if there is one.
     pub fn record_area(&self, repeats_last: bool) {
+        // Bring back a selector that got lost behind other windows.
+        if AreaSelector::raise_open() {
+            return;
+        }
         let window = self.window();
+        if window.is_starting() {
+            // The desktop is still asking what to share.
+            return;
+        }
         if window.is_recording() {
             self.toggle_record();
             return;
@@ -390,7 +405,11 @@ impl Application {
             TrayCommand::ToggleRecord => self.toggle_record(),
             TrayCommand::RecordLastArea => self.record_area(true),
             TrayCommand::TogglePause => self.toggle_pause(),
-            TrayCommand::ShowWindow => self.window().present(),
+            TrayCommand::ShowWindow => {
+                if !AreaSelector::raise_open() {
+                    self.window().present();
+                }
+            }
             TrayCommand::SetOutputKind(kind) => window::set_output_kind(self.settings(), kind),
             TrayCommand::ShowPreferences => {
                 let window = self.window();
@@ -480,7 +499,9 @@ impl Application {
             .build();
         let show_window_action = gio::ActionEntry::builder("show-window")
             .activate(|obj: &Self, _, _| {
-                obj.window().present();
+                if !AreaSelector::raise_open() {
+                    obj.window().present();
+                }
             })
             .build();
         let toggle_record_action = gio::ActionEntry::builder("toggle-record")

@@ -211,6 +211,16 @@ impl Window {
             })
     }
 
+    /// Returns `true` if a recording is being set up, such as while the area is
+    /// being selected.
+    pub fn is_starting(&self) -> bool {
+        self.imp()
+            .recording
+            .borrow()
+            .as_ref()
+            .is_some_and(|(recording, _)| matches!(recording.state(), RecordingState::Init))
+    }
+
     /// Returns `true` if the window is busy with a recording.
     pub fn is_busy(&self) -> bool {
         self.imp().is_converting.get()
